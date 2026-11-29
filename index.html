@@ -239,6 +239,59 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .tr-list li span{color:var(--muted)}
 .tr-list li b{font-weight:600;text-align:right}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lm-sec{margin-bottom:30px}
+.lm-nav{display:flex;gap:6px}
+.lm-nav .btn{min-width:38px;font-size:18px;line-height:1}
+.lm-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.lm-track:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.lm{flex:0 0 clamp(236px,26vw,288px);scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px 12px;display:grid;gap:9px}
+.lm-h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lm-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;color:var(--muted)}
+.lm-r.win{color:var(--fg)}
+.lm-avs{display:flex;gap:3px}
+.lm-r .nm{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-r.win .nm{font-weight:600}
+.lm-r .cl{display:block;font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-r .sc{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.h2-pick{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.h2-l{font-size:12px;color:var(--muted);margin-bottom:6px}
+.h2-row{display:flex;flex-wrap:wrap;gap:6px}
+.h2-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;font-weight:500}
+.h2-chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.h2-board{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:20px 18px}
+.h2-side{display:grid;justify-items:center;gap:10px;font-family:var(--f-display);font-size:22px;letter-spacing:.02em}
+.h2-side .ph{width:104px;height:104px}
+.h2-mid{display:grid;grid-template-columns:auto auto auto;gap:6px 14px;align-items:center;justify-items:center;font-family:var(--f-display);font-weight:700}
+.h2-mid .n{font-size:64px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
+.h2-mid .n.lead{color:var(--fg)}
+.h2-mid .d{font-size:34px;color:var(--muted)}
+.h2-mid small{grid-column:1/-1;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--muted)}
+.h2-bar{height:6px;border-radius:4px;background:var(--loss-soft);margin:10px 0 18px;overflow:hidden}
+.h2-bar i{display:block;height:100%;background:var(--win)}
+.h2-stats{border:1px solid var(--line);background:var(--surface);border-radius:10px;overflow:hidden}
+.h2-st{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+.h2-st:last-child{border-bottom:0}
+.h2-st b{font-family:var(--f-display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.h2-st b:first-child{text-align:left}.h2-st b:last-child{text-align:right}
+.h2-st>span{font-size:13px;color:var(--muted);text-align:center}
+.h2-st .fmw:first-child{justify-self:start}.h2-st .fmw:last-child{justify-self:end}
+.tbl td.wn{font-weight:700;color:var(--fg)}
+.tbl td{color:var(--muted)}
+.hof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hc{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 16px 8px;display:grid;gap:2px;align-content:start}
+.hc h3{margin:0 0 6px;font-family:var(--f-display);font-weight:600;font-size:21px;letter-spacing:.03em}
+.hc-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line-soft);color:var(--muted)}
+.hc-r.top{color:var(--fg);padding:12px 0}
+.hc-av{display:flex;gap:3px;min-width:0}
+.hc-t .nm{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-r.top .nm{font-weight:600}
+.hc-t .cx{display:block;font-size:12px;opacity:.85;line-height:1.35}
+.hc-r .v{font-family:var(--f-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.hc-r.top .v{font-size:34px;line-height:1}
+.hc-e{padding:10px 0 12px;color:var(--muted);font-size:13px}
+@media (max-width:860px){.hof{grid-template-columns:minmax(0,1fr)}.h2-pick{grid-template-columns:1fr}}
+@media (max-width:560px){.h2-side .ph{width:74px;height:74px}.h2-side{font-size:18px}.h2-mid .n{font-size:46px}.h2-board{padding:16px 10px;gap:8px}.h2-st{padding:10px 12px}}
+@media (prefers-reduced-motion:no-preference){.lm-track{scroll-behavior:smooth}}
 .tip{position:relative;cursor:help}
 .tip .tb{position:absolute;z-index:70;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:236px;max-width:72vw;background:#0b1316;border:1px solid #34505a;border-radius:8px;padding:9px 11px;font-family:var(--f-body);font-style:normal;font-size:12px;font-weight:400;line-height:1.45;letter-spacing:0;text-transform:none;text-align:left;color:var(--fg);white-space:normal;box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s}
 .tip:hover>.tb,.tip:focus>.tb,.tip:focus-visible>.tb{opacity:1;visibility:visible}
@@ -352,7 +405,7 @@ var DOCKEYS=['s25-singles','s25-doubles','s26-singles','s26-doubles','s27-single
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-var S={arch:'26',season:'27',view:'table',mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
+var S={h2:['Mirian','Shota'],arch:'26',season:'27',view:'table',mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
 try{
   var sv=JSON.parse(localStorage.getItem('eafc-league')||'{}');
   if(['table','players'].indexOf(sv.view)>-1)S.view=sv.view;
@@ -928,6 +981,142 @@ function renderDrawer(){
   var np=el.querySelector('.panel');if(np&&keepTop)np.scrollTop=keepTop;
 }
 
+
+/* ---------- latest strip, head to head, hall of fame (FC 27 only) ---------- */
+/* Approximate team overall ratings, used only for the "Giant killer" record. Edit here if needed. */
+var CLUB_OVR={'Real Madrid':86,'Man City':86,'Barcelona':85,'Bayern':85,'PSG':85,'Liverpool':85,'Arsenal':85,'Inter':84,'Atletico Madrid':83,'Chelsea':83,'Man Utd':82,'Juventus':82,'France':87,'England':86,'Spain':86,'Portugal':86,'Brazil':85,'Japan':81,"Cote d' Ivoire":80};
+function normMatch(mode,m){
+  var t=function(side){return mode==='singles'?[m[side]]:m[side]};
+  return {mode:mode,n:m.n,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb},pw:m.sa===m.sb?(m.pw||null):null};
+}
+function winnerSide(x){return x.a.g>x.b.g?'a':x.b.g>x.a.g?'b':(x.pw||null)}
+function all27(mode){return getMatches(mode,['27']).filter(function(m){return !(m.sa===m.sb&&!m.pw)}).map(function(m){return normMatch(mode,m)})}
+function namesTxt(arr){return arr.map(esc).join(' &amp; ')}
+function avs(names,size){return names.map(function(q){return avatar(q,size)}).join('')}
+
+function latestStrip(mode){
+  var last=all27(mode).sort(function(p,q){return p.n-q.n}).slice(-7).reverse();
+  if(!last.length)return '';
+  var cards=last.map(function(x){
+    var w=winnerSide(x),pen=x.a.g===x.b.g;
+    function row(sd){
+      var win=w===sd;
+      return '<div class="lm-r'+(win?' win':'')+'"><div class="lm-avs">'+avs(x[sd].names,mode==='singles'?30:24)+'</div><div class="lm-t"><span class="nm">'+namesTxt(x[sd].names)+'</span>'+(x[sd].club?'<span class="cl">'+esc(x[sd].club)+'</span>':'')+'</div><span class="sc">'+x[sd].g+(pen&&win?'<i class="pen">P</i>':'')+'</span></div>';
+    }
+    return '<div class="lm"><div class="lm-h"><span>'+(mode==='singles'?'1×1':'2×2')+'</span><span>#'+x.n+'</span></div>'+row('a')+row('b')+'</div>';
+  }).join('');
+  return '<div class="lm-sec"><div class="sec-h"><div><h2>ბოლო მატჩები · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · ბოლო '+last.length+' მატჩი, ახლიდან ძველისკენ</p></div><div class="lm-nav"><button class="btn sm" data-act="lm" data-t="'+mode+'" data-d="-1" aria-label="უკან">‹</button><button class="btn sm" data-act="lm" data-t="'+mode+'" data-d="1" aria-label="წინ">›</button></div></div><div class="lm-track" id="lm-'+mode+'" tabindex="0">'+cards+'</div></div>';
+}
+function viewLatest(){return latestStrip('singles')+latestStrip('doubles')}
+
+function h2Row(slot){
+  return '<div class="h2-row">'+PL.map(function(q){return '<button class="h2-chip" data-act="h2h" data-s="'+slot+'" data-v="'+q+'" aria-pressed="'+(S.h2[slot]===q)+'">'+avatar(q,28)+'<span>'+esc(q)+'</span></button>'}).join('')+'</div>';
+}
+function streakOf(arr,val){
+  var best=0,cur=0;
+  arr.forEach(function(r){if(r===val){cur++;if(cur>best)best=cur}else cur=0});
+  return best;
+}
+function viewH2H(){
+  var A=S.h2[0],B=S.h2[1];
+  var rows=all27('singles').filter(function(x){var n=[x.a.names[0],x.b.names[0]];return n.indexOf(A)>-1&&n.indexOf(B)>-1}).map(function(x){
+    var sa=x.a.names[0]===A?'a':'b',sb=sa==='a'?'b':'a';
+    return {n:x.n,gf:x[sa].g,ga:x[sb].g,w:winnerSide(x)===sa,ca:x[sa].club,cb:x[sb].club};
+  });
+  var h='<div class="sec-h"><div><h2>Head to head</h2><p>EA FC 27 · Singles 1×1 · აირჩიე ორი მოთამაშე</p></div></div>'+
+    '<div class="h2-pick"><div><div class="h2-l">პირველი</div>'+h2Row(0)+'</div><div><div class="h2-l">მეორე</div>'+h2Row(1)+'</div></div>';
+  if(!rows.length)return h+emptyBox('ამ ორს EA FC 27-ში ჯერ არ უთამაშიათ ერთმანეთთან.');
+  var wa=rows.filter(function(r){return r.w}).length,wb=rows.length-wa;
+  var ga=rows.reduce(function(a,r){return a+r.gf},0),gb=rows.reduce(function(a,r){return a+r.ga},0);
+  function big(side){var ms=rows.filter(function(r){return side?!r.w&&r.ga>r.gf:r.w&&r.gf>r.ga}).sort(function(x,y){return Math.abs(y.gf-y.ga)-Math.abs(x.gf-x.ga)});var r=ms[0];return r?(side?r.ga+':'+r.gf:r.gf+':'+r.ga):'–'}
+  function cs(side){return rows.filter(function(r){return side?r.gf===0:r.ga===0}).length}
+  function pw2(side){return rows.filter(function(r){return r.gf===r.ga&&(side?!r.w:r.w)}).length}
+  var resA=rows.map(function(r){return r.w?'W':'L'}),resB=rows.map(function(r){return r.w?'L':'W'});
+  var pct1=Math.round(wa/rows.length*100);
+  var board='<div class="h2-board"><div class="h2-side">'+photoSq(A)+'<b>'+esc(A)+'</b></div><div class="h2-mid"><span class="n'+(wa>wb?' lead':'')+'">'+wa+'</span><span class="d">–</span><span class="n'+(wb>wa?' lead':'')+'">'+wb+'</span><small>'+rows.length+' მატჩი</small></div><div class="h2-side">'+photoSq(B)+'<b>'+esc(B)+'</b></div></div>'+
+    '<div class="h2-bar"><i style="width:'+pct1+'%"></i></div>';
+  function st(l,x,y){return '<div class="h2-st"><b>'+x+'</b><span>'+l+'</span><b>'+y+'</b></div>'}
+  var stats='<div class="h2-stats">'+
+    st('Wins',wa,wb)+st('Goals',ga,gb)+
+    st('Goals / match',(ga/rows.length).toFixed(1),(gb/rows.length).toFixed(1))+
+    st('Biggest win',big(0),big(1))+
+    st('Longest win streak',streakOf(resA,'W'),streakOf(resB,'W'))+
+    st('Clean sheets',cs(0),cs(1))+
+    st('Penalty shootout wins',pw2(0),pw2(1))+
+    '<div class="h2-st"><span class="fmw">'+pills(resA,5)+'</span><span>Form · last 5</span><span class="fmw">'+pills(resB,5)+'</span></div></div>';
+  var body=rows.map(function(r){
+    var pen=r.gf===r.ga;
+    return '<tr><td class="rank">'+r.n+'</td><td class="l'+(r.w?' wn':'')+'">'+esc(r.ca||'–')+'</td><td><b>'+r.gf+' : '+r.ga+'</b>'+(pen?'<i class="pen">P</i>':'')+'</td><td class="'+(!r.w?'wn':'')+'">'+esc(r.cb||'–')+'</td></tr>';
+  }).join('');
+  var list='<div class="sec-h" style="margin-top:30px"><div><h2>მატჩები</h2><p>'+esc(A)+' · '+esc(B)+' · თავიდან ბოლომდე</p></div></div>'+
+    '<div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th class="l">'+esc(A)+'</th><th>ანგარიში</th><th>'+esc(B)+'</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+  return h+board+stats+list;
+}
+
+function entKey(names){return names.length>1?pairKey(names):names[0]}
+function ctxOf(sd){
+  var cl=[sd.me.club,sd.op.club].filter(Boolean);
+  return 'vs '+namesTxt(sd.op.names)+(cl.length===2?' · '+esc(cl[0])+' v '+esc(cl[1]):'')+' · #'+sd.x.n;
+}
+function hofCard(title,tip,entries,empty){
+  var rows=entries.map(function(e,i){
+    return '<div class="hc-r'+(i===0?' top':'')+'"><div class="hc-av">'+(e.names&&e.names.length?avs(e.names,i===0?38:26):'')+'</div><div class="hc-t"><span class="nm">'+e.main+'</span><span class="cx">'+e.ctx+'</span></div><span class="v">'+e.val+'</span></div>';
+  }).join('');
+  return '<div class="hc"><h3><span class="tip l" tabindex="0">'+title+'<span class="tb" role="tooltip">'+tip+'</span></span></h3>'+(rows||'<div class="hc-e">'+(empty||'ჯერ არ არის მონაცემი.')+'</div>')+'</div>';
+}
+function topN(arr,cmp,n){return arr.slice().sort(cmp).slice(0,n||3)}
+function viewHof(){
+  var mode=S.mode,ms=all27(mode);
+  var h='<div class="sec-h"><div><h2>Hall of fame</h2><p>EA FC 27 · რეკორდები '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div>'+segMode()+'</div>';
+  if(!ms.length)return h+emptyBox('ამ ფორმატში EA FC 27-ში ჯერ არ არის მატჩი.');
+  var sides=[];
+  ms.forEach(function(x){['a','b'].forEach(function(sd){var o=sd==='a'?'b':'a';sides.push({x:x,me:x[sd],op:x[o],gf:x[sd].g,ga:x[o].g,win:winnerSide(x)===sd})})});
+  function ent(sd,val){return {names:sd.me.names,main:namesTxt(sd.me.names),ctx:ctxOf(sd),val:val}}
+  var byRecent=function(a,b){return b.x.n-a.x.n};
+  var cards=[];
+  cards.push(hofCard('Most goals in a match','ერთ მატჩში ერთი მხარის მიერ გატანილი ყველაზე მეტი გოლი.',
+    topN(sides,function(a,b){return (b.gf-a.gf)||((b.gf-b.ga)-(a.gf-a.ga))||byRecent(a,b)}).map(function(sd){return ent(sd,sd.gf+':'+sd.ga)})));
+  cards.push(hofCard('Biggest win','ყველაზე დიდი სხვაობით მოგებული მატჩი ძირითად დროში.',
+    topN(sides.filter(function(sd){return sd.gf>sd.ga}),function(a,b){return ((b.gf-b.ga)-(a.gf-a.ga))||(b.gf-a.gf)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.gf+':'+sd.ga)})));
+  var gk=sides.filter(function(sd){return sd.win&&CLUB_OVR[sd.me.club]&&CLUB_OVR[sd.op.club]&&CLUB_OVR[sd.op.club]>CLUB_OVR[sd.me.club]});
+  cards.push(hofCard('Giant killer','ყველაზე სუსტი გუნდით ყველაზე ძლიერზე მოგება: გადამწყვეტია სხვაობა კლუბების OVR რეიტინგებს შორის. რეიტინგები სავარაუდოა.',
+    topN(gk,function(a,b){return ((CLUB_OVR[b.op.club]-CLUB_OVR[b.me.club])-(CLUB_OVR[a.op.club]-CLUB_OVR[a.me.club]))||((b.gf-b.ga)-(a.gf-a.ga))||byRecent(a,b)}).map(function(sd){
+      var e=ent(sd,'+'+(CLUB_OVR[sd.op.club]-CLUB_OVR[sd.me.club])+' OVR');
+      e.ctx='vs '+namesTxt(sd.op.names)+' · '+esc(sd.me.club)+' '+CLUB_OVR[sd.me.club]+' v '+esc(sd.op.club)+' '+CLUB_OVR[sd.op.club]+' · '+sd.gf+':'+sd.ga+' · #'+sd.x.n;return e}),
+    'ჯერ არ არის მატჩი, სადაც სუსტი კლუბი ძლიერს მოუგებდა.'));
+  cards.push(hofCard('Highest-scoring match','ორივე მხარის გოლების ჯამით ყველაზე შედეგიანი მატჩი.',
+    topN(ms,function(a,b){return ((b.a.g+b.b.g)-(a.a.g+a.b.g))||(b.n-a.n)}).map(function(x){
+      var cl=[x.a.club,x.b.club].filter(Boolean);
+      return {names:[],main:namesTxt(x.a.names)+' '+x.a.g+' : '+x.b.g+' '+namesTxt(x.b.names),ctx:(cl.length===2?esc(cl[0])+' v '+esc(cl[1])+' · ':'')+'#'+x.n,val:x.a.g+x.b.g}})));
+  /* streaks and counts per player (1×1) or per pair (2×2) */
+  var per={};
+  sides.forEach(function(sd){var k=entKey(sd.me.names);(per[k]=per[k]||[]).push(sd)});
+  function runs(val){
+    var out=[];
+    Object.keys(per).forEach(function(k){
+      var best=null,cur=null;
+      per[k].forEach(function(sd){
+        var r=sd.win?'W':'L';
+        if(r===val){if(!cur)cur={k:k,len:0,from:sd.x.n};cur.len++;cur.to=sd.x.n;if(!best||cur.len>=best.len)best={k:cur.k,len:cur.len,from:cur.from,to:cur.to}}else cur=null;
+      });
+      if(best)out.push(best);
+    });
+    return topN(out,function(a,b){return (b.len-a.len)||(b.to-a.to)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k.replace(' & ',' & ')),ctx:'#'+r.from+' – #'+r.to,val:r.len}});
+  }
+  cards.push(hofCard('Longest win streak','ზედიზედ მოგებული მატჩების ყველაზე გრძელი სერია. პენალტებზე მოგებაც ითვლება.',runs('W')));
+  cards.push(hofCard('Longest losing streak','ზედიზედ წაგებული მატჩების ყველაზე გრძელი სერია.',runs('L')));
+  function counts(fn,ctxFn){
+    var out=Object.keys(per).map(function(k){var c=per[k].filter(fn).length;return {k:k,c:c,gp:per[k].length}}).filter(function(r){return r.c>0});
+    return topN(out,function(a,b){return (b.c-a.c)||(a.gp-b.gp)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k),ctx:r.gp+' მატჩიდან',val:r.c}});
+  }
+  cards.push(hofCard('Most clean sheets','მატჩები, რომლებშიც მოწინააღმდეგემ გოლი ვერ გაიტანა.',counts(function(sd){return sd.ga===0})));
+  cards.push(hofCard('Penalty shootout wins','პენალტების სერიაში მოგებული მატჩები.',counts(function(sd){return sd.gf===sd.ga&&sd.win}),'ჯერ არ არის პენალტებით მოგებული მატჩი.'));
+  var sot=sides.filter(function(sd){return sd.me.sot!=null});
+  cards.push(hofCard('Most shots on target in a match','ერთ მატჩში ყველაზე მეტი კარში დარტყმა (მხოლოდ იმ მატჩებიდან, სადაც Match Facts არის).',
+    topN(sot,function(a,b){return (b.me.sot-a.me.sot)||byRecent(a,b)}).map(function(sd){var e=ent(sd,sd.me.sot);e.ctx=ctxOf(sd)+' · '+sd.gf+':'+sd.ga;return e}),'ჯერ არ არის Match Facts.'));
+  return h+'<div class="hof">'+cards.join('')+'</div>';
+}
+
 /* ---------- chrome ---------- */
 function canEditUI(){return !!db&&canWrite!==false}
 function renderTop(){
@@ -936,7 +1125,7 @@ function renderTop(){
   var line=n1+' Singles · '+n2+' Doubles'+(n3?' · '+n3+' Dream Team':'')+' მატჩი';
   $('#hero').innerHTML='<div><div class="numeral">'+(S.season==='all'?'ALL':'<small>FC</small>'+S.season)+'</div><p class="hero-sub">'+(S.season==='all'?'ყველა სეზონი ერთად · ':'')+line+'</p></div>'+
     (S.view==='archive'?'<div class="seg" role="group" aria-label="სეზონი">'+['25','26'].map(function(s){return '<button data-act="season" data-v="'+s+'" aria-pressed="'+(S.season===s)+'">EA FC '+s+'</button>'}).join('')+'</div>':'');
-  var V=[['table','ცხრილი'],['players','მოთამაშეები'],['archive','Archive']];
+  var V=[['table','ცხრილი'],['players','მოთამაშეები'],['h2h','Head to head'],['hof','Hall of fame'],['archive','Archive']];
   $('#views').innerHTML=V.map(function(v){return '<button data-act="view" data-v="'+v[0]+'"'+(S.view===v[0]?' aria-current="true"':'')+'>'+v[1]+'</button>'}).join('');
 }
 function renderFoot(){
@@ -946,7 +1135,7 @@ function renderFoot(){
 function render(){
   renderTop();
   var v=S.view;
-  $('#app').innerHTML=v==='table'?viewTable():v==='archive'?viewTable()+'<div style="margin-top:36px">'+viewPlayers()+'</div>':viewPlayers();
+  $('#app').innerHTML=v==='table'?viewLatest()+viewTable():v==='archive'?viewTable()+'<div style="margin-top:36px">'+viewPlayers()+'</div>':v==='h2h'?viewH2H():v==='hof'?viewHof():viewPlayers();
   renderDrawer();
   renderFoot();
 }
@@ -1066,6 +1255,8 @@ document.addEventListener('click',function(e){
   var act=el.dataset.act;
   if(act==='season'){S.season=el.dataset.v;S.arch=el.dataset.v;persist();render()}
   else if(act==='view'){S.view=el.dataset.v;S.season=S.view==='archive'?S.arch:'27';persist();render()}
+  else if(act==='h2h'){var sl=+el.dataset.s,vv=el.dataset.v;if(S.h2[1-sl]===vv)S.h2[1-sl]=S.h2[sl];S.h2[sl]=vv;render()}
+  else if(act==='lm'){var tr=$('#lm-'+el.dataset.t);if(tr)tr.scrollBy({left:(+el.dataset.d)*(tr.firstElementChild?tr.firstElementChild.getBoundingClientRect().width+10:280),behavior:'smooth'})}
   else if(act==='mode'){S.mode=el.dataset.v;persist();render()}
   else if(act==='tmode'){S.tm=el.dataset.v;render()}
   else if(act==='formn'){S.formN=Number(el.dataset.v);persist();render()}
