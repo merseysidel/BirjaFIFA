@@ -1023,7 +1023,7 @@ function viewH2H(){
     var sa=x.a.names[0]===A?'a':'b',sb=sa==='a'?'b':'a';
     return {n:x.n,gf:x[sa].g,ga:x[sb].g,w:winnerSide(x)===sa,ca:x[sa].club,cb:x[sb].club};
   });
-  var h='<div class="sec-h"><div><h2>Head to head</h2><p>EA FC 27 · Singles 1×1 · აირჩიე ორი მოთამაშე</p></div></div>'+
+  var h='<div class="sec-h"><div><h2>Head to head</h2><p>ითვლება მხოლოდ EA FC 27-ის სეზონით · Singles 1×1 · აირჩიე ორი მოთამაშე</p></div></div>'+
     '<div class="h2-pick"><div><div class="h2-l">პირველი</div>'+h2Row(0)+'</div><div><div class="h2-l">მეორე</div>'+h2Row(1)+'</div></div>';
   if(!rows.length)return h+emptyBox('ამ ორს EA FC 27-ში ჯერ არ უთამაშიათ ერთმანეთთან.');
   var wa=rows.filter(function(r){return r.w}).length,wb=rows.length-wa;
@@ -1067,7 +1067,7 @@ function hofCard(title,tip,entries,empty){
 function topN(arr,cmp,n){return arr.slice().sort(cmp).slice(0,n||3)}
 function viewHof(){
   var mode=S.mode,ms=all27(mode);
-  var h='<div class="sec-h"><div><h2>Hall of fame</h2><p>EA FC 27 · რეკორდები '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div>'+segMode()+'</div>';
+  var h='<div class="sec-h"><div><h2>Hall of fame</h2><p>ითვლება მხოლოდ EA FC 27-ის სეზონით · რეკორდები '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div>'+segMode()+'</div>';
   if(!ms.length)return h+emptyBox('ამ ფორმატში EA FC 27-ში ჯერ არ არის მატჩი.');
   var sides=[];
   ms.forEach(function(x){['a','b'].forEach(function(sd){var o=sd==='a'?'b':'a';sides.push({x:x,me:x[sd],op:x[o],gf:x[sd].g,ga:x[o].g,win:winnerSide(x)===sd})})});
