@@ -632,7 +632,7 @@ function emptyBox(txt){return '<div class="empty">'+txt+'</div>'}
 function singlesTable(ms){
   var agg=singlesAgg(ms),rows=rankSort(PL.map(function(p){return [p,agg[p]]}));
   if(!ms.length)return emptyBox('ამ სეზონში ჯერ არ არის Singles მატჩი.');
-  return '<div class="tablewrap"><table class="tbl big"><thead><tr><th>#</th><th class="l">მოთამაშე</th>'+hth('GP')+hth('W')+hth('L')+hth('GF','hide-sm')+hth('GA','hide-sm')+hth('GD')+hth('Win %')+'<th class="hide-sm"><span class="tip r" tabindex="0">Form<span class="tb" role="tooltip">'+TIPS.Form+'</span></span>'+formSwitch()+'</th></tr></thead><tbody>'+
+  return '<div class="tablewrap"><table class="tbl big"><thead><tr><th>#</th><th class="l">Player</th>'+hth('GP')+hth('W')+hth('L')+hth('GF','hide-sm')+hth('GA','hide-sm')+hth('GD')+hth('Win %')+'<th class="hide-sm"><span class="tip r" tabindex="0">Form<span class="tb" role="tooltip">'+TIPS.Form+'</span></span>'+formSwitch()+'</th></tr></thead><tbody>'+
   rows.map(function(r,i){var p=r[0],t=r[1];
     return '<tr class="'+(i===0&&t.gp?'lead':'')+'" data-act="profile" data-p="'+p+'" tabindex="0">'+
     '<td class="rank">'+(i+1)+'</td><td class="l"><span class="who">'+photoSq(p)+esc(p)+'</span></td>'+
@@ -653,7 +653,7 @@ function pairsTable(ag){
 }
 function playersDoublesTable(ag){
   var rows=rankSort(PL.map(function(p){return [p,ag.per[p]]}));
-  return '<div class="tablewrap"><table class="tbl big"><thead><tr><th>#</th><th class="l">მოთამაშე</th>'+hth('GP')+hth('W')+hth('L')+hth('Win %')+'</tr></thead><tbody>'+
+  return '<div class="tablewrap"><table class="tbl big"><thead><tr><th>#</th><th class="l">Player</th>'+hth('GP')+hth('W')+hth('L')+hth('Win %')+'</tr></thead><tbody>'+
   rows.map(function(r,i){var p=r[0],t=r[1];
     return '<tr class="'+(i===0&&t.gp?'lead':'')+'" data-act="profile" data-p="'+p+'" tabindex="0"><td class="rank">'+(i+1)+'</td><td class="l"><span class="who">'+photoSq(p)+esc(p)+'</span></td><td>'+t.gp+'</td><td>'+t.w+'</td><td>'+t.l+'</td><td>'+wp(t)+'</td></tr>';
   }).join('')+'</tbody></table></div>';
@@ -668,12 +668,12 @@ function matchupList(ag){
 function viewTable(){
   var pc=pendingCount(),pn=pc?'<div class="note">'+pc+' მატჩი ფრედ დასრულდა, მაგრამ პენალტებზე გამარჯვებული ჯერ არ არის მითითებული, ამიტომ სტატისტიკაში არ ითვლება. ჩართე რედაქტირება და მიუთითე გამარჯვებული.</div>':'';
   var h=pn+'<div class="sec-h"><div><h2>'+(S.mode==='singles'?'Singles · 1×1':'Doubles · 2×2')+'</h2><p>'+scopeLabel()+'</p></div>'+segMode()+'</div>';
-  if(S.mode==='singles'){var sm=getMatches('singles');return h+singlesTable(sm)+matchSection('singles',sm,'ყველა მატჩი · Singles')}
+  if(S.mode==='singles'){var sm=getMatches('singles');return h+singlesTable(sm)+matchSection('singles',sm,'All Matches · Singles')}
   var ms=getMatches('doubles');
   if(!ms.length)return h+emptyBox('ამ სეზონში ჯერ არ არის Doubles მატჩი.');
   var ag=doublesAgg(ms);
   return h+'<div class="stack"><div><div class="sec-h"><h2>წყვილები</h2></div>'+pairsTable(ag)+'</div><div><div class="sec-h"><h2>მოთამაშეები</h2></div>'+playersDoublesTable(ag)+'</div></div>'+
-    '<div><div class="sec-h"><div><h2>წყვილი წყვილის წინააღმდეგ</h2><p>პირველი და მეორე წყვილის გამარჯვებები (პენალტებზე მოგებულიც)</p></div></div>'+matchupList(ag)+'</div>'+matchSection('doubles',ms,'ყველა მატჩი · Doubles');
+    '<div><div class="sec-h"><div><h2>წყვილი წყვილის წინააღმდეგ</h2><p>პირველი და მეორე წყვილის გამარჯვებები (პენალტებზე მოგებულიც)</p></div></div>'+matchupList(ag)+'</div>'+matchSection('doubles',ms,'All Matches · Doubles');
 }
 function scopeLabel(){return S.season==='all'?'ორივე სეზონი ერთად':'EA FC '+S.season}
 function viewPlayers(){
@@ -718,7 +718,7 @@ function matchGrid(mode,ms){
 function matchSection(mode,ms,heading){
   var canAdd=S.editing&&canEditUI();
   if(!ms.length&&!canAdd)return '';
-  return '<div><div class="sec-h"><div><h2>'+heading+'</h2><p>'+scopeLabel()+' · თავიდან ბოლომდე, ნუმერაციით</p></div>'+(canAdd?'<button class="btn primary" data-act="add-match" data-mode="'+mode+'">+ მატჩის დამატება</button>':'')+'</div>'+matchGrid(mode,ms)+'</div>';
+  return '<div><div class="sec-h"><div><h2>'+heading+'</h2></div>'+(canAdd?'<button class="btn primary" data-act="add-match" data-mode="'+mode+'">+ მატჩის დამატება</button>':'')+'</div>'+matchGrid(mode,ms)+'</div>';
 }
 
 /* dream teams */
@@ -1110,7 +1110,7 @@ function latestList(mode){
     var ok=hasMF(rawMatch(mode,x.s,x.n));
     return lrHtml(x,mode,ok?' data-act="mf" data-m="'+mode+'" data-s="'+x.s+'" data-n="'+x.n+'"':'',ok?' mf':'');
   }).join('');
-  return '<div class="hm-col"><div class="sec-h"><div><h2>'+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · ბოლო '+last.length+' მატჩი</p></div><button class="btn sm" data-act="goall" data-m="'+mode+'">ყველა მატჩი</button></div><div class="lr-list">'+(rows||emptyBox('ჯერ არ არის მატჩი.'))+'</div></div>';
+  return '<div class="hm-col"><div class="sec-h"><div><h2>'+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · Last '+last.length+' Matches</p></div><button class="btn sm" data-act="goall" data-m="'+mode+'">All Matches</button></div><div class="lr-list">'+(rows||emptyBox('ჯერ არ არის მატჩი.'))+'</div></div>';
 }
 function openMF(mode,sn,n){
   var m=rawMatch(mode,sn,n);if(!hasMF(m))return;
@@ -1282,17 +1282,17 @@ function cWho(c,g,pos){
 }
 function cGroup(c,g){
   var rows=gTable(c,g),fx=gFix(c,g),played=fx.filter(function(m){return gRes(c,g,m)}).length;
-  var tbl='<div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th class="l">მოთამაშე</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>'+
+  var tbl='<div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th class="l">Player</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>'+
     rows.map(function(r,i){
       return '<tr'+(i<4?' class="q"':'')+' data-act="cprof" data-g="'+g+'" data-pos="'+r.pos+'"><td class="rank">'+(i+1)+'</td><td class="l">'+cWho(c,g,r.pos)+'</td><td>'+r.gp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td class="'+(r.gd>0?'pos':r.gd<0?'neg':'')+'">'+(r.gd>0?'+':'')+r.gd+'</td><td><b>'+r.pts+'</b></td></tr>';
     }).join('')+'</tbody></table></div>';
-  var list='<div class="tablewrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>#</th><th class="l">მოთამაშე</th><th>ანგარიში</th><th class="l">მოთამაშე</th></tr></thead><tbody>'+
+  var list='<div class="tablewrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>#</th><th class="l">Player</th><th>ანგარიში</th><th class="l">Player</th></tr></thead><tbody>'+
     fx.map(function(m,i){var r=gRes(c,g,m);
       return '<tr><td class="rank">'+(i+1)+'</td><td class="l'+(r&&r.sa>r.sb?' wn':'')+'">'+esc(gName(c,g,m[0]))+'</td><td>'+(r?'<b>'+r.sa+' : '+r.sb+'</b>':'<span class="dim">–</span>')+'</td><td class="l'+(r&&r.sb>r.sa?' wn':'')+'">'+esc(gName(c,g,m[1]))+'</td></tr>';
     }).join('')+'</tbody></table></div>';
   var byPos=rows.slice().sort(function(a,b){return a.pos-b.pos});
-  return '<div class="gtab"><div class="sec-h"><div><h2>ჯგუფი '+g+'</h2><p>'+played+' / '+fx.length+' მატჩი · პირველი 4 გადის 1/4-ში · დააჭირე მოთამაშეს და გაიხსნება ქარდი</p></div></div>'+tbl+
-    '<div class="sec-h" style="margin-top:22px"><div><h2>მატჩები · ჯგუფი '+g+'</h2></div></div>'+list+'</div>';
+  return '<div class="gtab"><div class="sec-h"><div><h2>Group '+g+'</h2><p>'+played+' / '+fx.length+' მატჩი · პირველი 4 გადის 1/4-ში · დააჭირე მოთამაშეს და გაიხსნება ქარდი</p></div></div>'+tbl+
+    '<div class="sec-h" style="margin-top:22px"><div><h2>Matches · Group '+g+'</h2></div></div>'+list+'</div>';
 }
 function pEnt(c,code){
   var m=/^([1-4])([AB])$/.exec(code);
@@ -1375,9 +1375,9 @@ function renderTop(){
   var SHORT={home:'Main',fc27:'FC 27',champ:'Champs',players:'Players',hof:'Fame',archive:'Archive'};
   $('#tabbar').innerHTML=V.map(function(v){return '<button data-act="view" data-v="'+v[0]+'"'+(S.view===v[0]?' aria-current="true"':'')+' aria-label="'+v[1]+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[v[0]]+'</svg><span>'+SHORT[v[0]]+'</span></button>'}).join('');
 }
-function countLine(){return getMatches('singles').length+' Singles · '+getMatches('doubles').length+' Doubles მატჩი'}
+function countLine(){return getMatches('singles').length+' Singles · '+getMatches('doubles').length+' Doubles Matches'}
 function viewFC27(){
-  var sub=[['table','ცხრილი'],['h2h','Head to head']];
+  var sub=[['table','Table'],['h2h','Head to head']];
   return '<div><div class="sec-h"><div><h2>EA FC 27</h2><p>'+countLine()+'</p></div></div>'+
     '<nav class="views sub" aria-label="FC 27">'+sub.map(function(v){return '<button data-act="sub" data-v="'+v[0]+'"'+(S.sub===v[0]?' aria-current="true"':'')+'>'+v[1]+'</button>'}).join('')+'</nav></div>'+
     (S.sub==='h2h'?viewH2H():viewTable());
