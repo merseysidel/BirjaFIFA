@@ -1121,7 +1121,8 @@ function openMF(mode,sn,n){
   var x=normMatch(mode,Object.assign({_s:sn},m));
   function row(label,a,b,sfx){var f=function(v){return v==null?'–':v+(sfx||'')};return '<div class="h2-st"><b>'+f(a)+'</b><span>'+label+'</span><b>'+f(b)+'</b></div>'}
   var tot=(m.pa+m.pb)||1,pa=Math.round(m.pa/tot*100);
-  var rows=row('Possession',m.pa,m.pb,'%')+'<div class="mf-bar"><i style="width:'+pa+'%"></i></div>'+row('Shots on target',m.sota,m.sotb)+row('Yellow cards',m.ya,m.yb)+row('Red cards',m.ra,m.rb);
+  var has=function(a,b){return a!=null||b!=null};
+  var rows=row('Possession',m.pa,m.pb,'%')+'<div class="mf-bar"><i style="width:'+pa+'%"></i></div>'+(has(m.xga,m.xgb)?row('xG',m.xga,m.xgb):'')+(has(m.sha,m.shb)?row('Shots',m.sha,m.shb):'')+row('Shots on target',m.sota,m.sotb)+(has(m.pca,m.pcb)?row('Pass accuracy',m.pca,m.pcb,'%'):'')+row('Yellow cards',m.ya,m.yb)+row('Red cards',m.ra,m.rb);
   $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg mf" role="dialog" aria-modal="true" aria-label="Match Facts"><div class="mf-h"><div><h3>Match Facts</h3><p>EA FC '+sn+' · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+' · #'+n+'</p></div><div class="mf-hb"><button class="btn sm" data-act="mfshare" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Share</button><button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+
     lrHtml(x,mode,'','')+'<div class="h2-stats">'+rows+'</div></div></div>';
 }
@@ -1522,6 +1523,14 @@ function shareMF(mode,sn,n){
   toast('Preparing image…');
   Promise.all(jobs.concat(fl)).then(function(all){
     var imgs=all.slice(0,names.length);
+    var has=function(a,b){return a!=null||b!=null};
+    var list=[];
+    if(has(m.xga,m.xgb))list.push(['xG',m.xga,m.xgb,'']);
+    if(has(m.sha,m.shb))list.push(['Shots',m.sha,m.shb,'']);
+    list.push(['Shots on target',m.sota,m.sotb,'']);
+    if(has(m.pca,m.pcb))list.push(['Pass accuracy',m.pca,m.pcb,'%']);
+    list.push(['Yellow cards',m.ya,m.yb,''],['Red cards',m.ra,m.rb,'']);
+    var step=list.length>4?112:130,statEnd=880+step*(list.length-1)+60;H=statEnd+100;
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
     c.fillStyle=BG;c.fillRect(0,0,W,H);
     function txt(t,x0,y0,font,col,al){c.font=font;c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x0,y0)}
@@ -1552,16 +1561,12 @@ function shareMF(mode,sn,n){
     var tot=(m.pa+m.pb)||1,pa=m.pa/tot;
     function row(label,a,b,sfx,y0){var f=function(v){return v==null?'–':v+(sfx||'')};
       txt(f(a),100,y0,'700 56px '+F,FG,'left');txt(label,W/2,y0-8,'600 34px '+B,FG,'center');txt(f(b),W-100,y0,'700 56px '+F,FG,'right')}
-    rr(c,60,640,W-120,610,24);c.fillStyle=CARD;c.fill();c.lineWidth=2;c.strokeStyle=LINE;c.stroke();
+    rr(c,60,640,W-120,statEnd-640,24);c.fillStyle=CARD;c.fill();c.lineWidth=2;c.strokeStyle=LINE;c.stroke();
     row('Possession',m.pa,m.pb,'%',740);
     rr(c,100,772,W-200,14,7);c.fillStyle=LINE;c.fill();
     c.save();rr(c,100,772,W-200,14,7);c.clip();c.fillStyle=ACC;c.fillRect(100,772,(W-200)*pa,14);c.restore();
-    row('Shots on target',m.sota,m.sotb,'',890);
-    c.fillStyle=LINE;c.fillRect(100,920,W-200,2);
-    row('Yellow cards',m.ya,m.yb,'',1040);
-    c.fillStyle=LINE;c.fillRect(100,1070,W-200,2);
-    row('Red cards',m.ra,m.rb,'',1190);
-    txt('merseysidel.github.io/BirjaFIFA',W/2,1310,'600 30px '+B,FG,'center');
+    list.forEach(function(it,i){var y=880+step*i;if(i>0){c.fillStyle=LINE;c.fillRect(100,y-step+30,W-200,2)}row(it[0],it[1],it[2],it[3],y)});
+    txt('merseysidel.github.io/BirjaFIFA',W/2,H-40,'600 30px '+B,FG,'center');
     cv.toBlob(function(bl){
       if(!bl){toast('Could not create the image');return}
       var fname='birja-fifa-'+sn+'-'+mode+'-'+n+'.png',file;
