@@ -1725,11 +1725,11 @@ function shareMF(mode,sn,n,action){
     var dir=(sr.left+sr.width/2>vw/2)?1:-1; /* 1 = dog stands left of the stone and walks right */
     var left=dir===1?sr.left-W*.95-6-W*.14:sr.right+6-W*.05+W*.14;
     var o=el('div','dg walk','left:'+left+'px;top:'+top+'px;width:'+W+'px');
-    var inner=el('div','dg-in');inner.innerHTML=DOG;if(dir===-1)inner.style.transform='scaleX(-1)';
+    var inner=el('div','dg-in');inner.innerHTML=DOG;if(dir===1)inner.style.transform='scaleX(-1)';
     o.appendChild(inner);ov.appendChild(o);
-    var startX=dir===1?-(left+W+20):(vw-left+20);
+    var startX=dir===1?(vw-left+20):-(left+W+20);
     var walkIn=o.animate([{transform:'translateX('+startX+'px)'},{transform:'translateX(0)'}],{duration:1500,easing:'linear',fill:'both'});
-    later(function(){o.classList.remove('walk');inner.style.transform=dir===1?'scaleX(-1)':'none';o.classList.add('pee')},1750);
+    later(function(){o.classList.remove('walk');o.classList.add('pee')},1750);
     later(function(){ /* stream */
       var tipX=dir===1?left+W*(114/120):left+W*(6/120),tipY=top+H*(59/80);
       var tx=dir===1?sr.left+2:sr.right-2,ty=sr.top+sr.height*.62;
@@ -1744,8 +1744,8 @@ function shareMF(mode,sn,n,action){
       later(function(){pa.animate([{strokeDashoffset:0},{strokeDashoffset:-L}],{duration:300,fill:'forwards'});o.classList.remove('pee')},2900);
     },1950);
     later(function(){ /* leave */
-      inner.style.transform=dir===1?'scaleX(-1)':'none';o.classList.add('walk');
-      var endX=dir===1?-(left+W+20):(vw-left+20);
+      inner.style.transform=dir===1?'none':'scaleX(-1)';o.classList.add('walk');
+      var endX=dir===1?(vw-left+20):-(left+W+20);
       o.animate([{transform:'translateX(0)'},{transform:'translateX('+endX+'px)'}],{duration:1500,easing:'linear',fill:'forwards'});
     },5200);
   }
