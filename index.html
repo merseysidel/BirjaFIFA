@@ -390,6 +390,28 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:720px){.hc-r{gap:8px}.hc-r.top .v{font-size:24px}.hc-r .v{font-size:18px}.hc-r .hc-av .av{width:24px;height:24px}.hc-r.top .hc-av .av{width:30px;height:30px}}
+.dim{color:var(--muted)}
+.tbl tr.q td:first-child{box-shadow:inset 3px 0 0 var(--win)}
+.tbl td.wn{color:var(--fg);font-weight:600}
+.cw{display:flex;flex-direction:column;line-height:1.2}.cw small{font-weight:400;color:var(--muted);font-size:12px}
+.who.dim .av span{font-size:12px}
+.rules li{align-items:flex-start;gap:16px}.rules li b{font-weight:500;text-align:right;max-width:64%}
+.ord{margin:0;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.9}
+.ties{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tie{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tie-h{font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.03em;margin-bottom:6px}
+.tie table{width:100%;border-collapse:collapse}
+.tie th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;padding:2px 6px}
+.tie td{padding:7px 6px;text-align:right;border-top:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
+.tie td.tn{display:table-cell}.tie td.tn b{display:block;font-weight:600}.tie td.tn small{display:block;color:var(--muted);font-size:12px}.tie td.tn em{font-style:normal;color:var(--muted);font-size:11px}
+.tie tr.win td{color:var(--fg)}.tie tr.win td.tn b{color:var(--win)}
+.cards.cc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cc .pc-name{font-size:24px}.cc .pc-rate b{font-size:34px}.cc .pc-photo .mono{font-size:96px}
+.cc .pc-stats b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc .empty-c .pc-name,.cc .empty-c .pc-stats b{color:var(--muted)}
+.rules-foot{border-top:1px solid var(--line-soft);padding-top:18px;color:var(--muted);font-size:13px;line-height:1.6}
+.rules-foot h3{margin:0 0 8px;font-family:var(--f-display);font-weight:600;font-size:18px;color:var(--fg);letter-spacing:.03em}
+.rules-foot ul{margin:0 0 10px;padding-left:18px}.rules-foot li{margin:2px 0}.rules-foot b{color:var(--fg);font-weight:600}.rules-foot p{margin:0}
 </style>
 </head>
 <body>
@@ -417,7 +439,7 @@ var DOCKEYS=['s25-singles','s25-doubles','s26-singles','s26-doubles','s27-single
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-var S={h2:['Mirian','Shota'],arch:'26',season:'27',view:'home',sub:'table',mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
+var S={h2:['Mirian','Shota'],arch:'26',season:'27',view:'home',sub:'table',champ:'welcoming',mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
 try{
   var sv=JSON.parse(localStorage.getItem('eafc-league')||'{}');
   if(['home','fc27','players','hof'].indexOf(sv.view)>-1)S.view=sv.view;
@@ -1135,6 +1157,140 @@ function viewHof(){
 
 /* ---------- chrome ---------- */
 function canEditUI(){return !!db&&canWrite!==false}
+
+/* ---------- championships ---------- */
+/* To add a championship: copy the object below into CHAMPS, give it a new id/name and fill players, results and playoff. */
+var SCHED6=[[1,6],[2,5],[3,4],[1,2],[5,3],[6,4],[3,1],[2,6],[4,5],[2,3],[6,5],[1,4],[3,6],[4,2],[5,1]];
+var TIES={QF1:['1A','4B'],QF2:['2B','3A'],QF3:['1B','4A'],QF4:['2A','3B'],SF1:['W:QF1','W:QF2'],SF2:['W:QF3','W:QF4'],F:['W:SF1','W:SF2']};
+var TIE_NAME={QF1:'1/4 · #1',QF2:'1/4 · #2',QF3:'1/4 · #3',QF4:'1/4 · #4',SF1:'1/2 · #1',SF2:'1/2 · #2',F:'ფინალი'};
+var CHAMPS=[{
+  id:'welcoming',name:'FIFA Welcoming Championship',sub:'FC 27 · ახალ სახლში · აპრილი',
+  size:{A:6,B:6},                 /* group sizes while the players are not drawn yet */
+  players:{A:[],B:[]},            /* e.g. {n:'Shota',t:'Barcelona'}, in group order 1..n */
+  results:{},                     /* group matches, e.g. 'A-1-6':{sa:2,sb:1} (numbers are group positions) */
+  playoff:{}                      /* e.g. QF1:{l1:[1,0],l2:[2,2]}, with optional dec:[1,0,'a'] ; F:{m:[2,1,null]} (scores are side a : side b) */
+}];
+function cInfo(){return CHAMPS.filter(function(c){return c.id===S.champ})[0]||CHAMPS[0]}
+function gSize(c,g){var n=(c.players[g]||[]).length;return n||c.size[g]}
+function gFix(c,g){var n=gSize(c,g);return SCHED6.filter(function(m){return m[0]<=n&&m[1]<=n})}
+function gPl(c,g,pos){return (c.players[g]||[])[pos-1]||null}
+function gName(c,g,pos){var p=gPl(c,g,pos);return p?p.n:'Player '+pos}
+function gRes(c,g,m){return c.results[g+'-'+m[0]+'-'+m[1]]||null}
+function gDone(c,g){return gFix(c,g).every(function(m){return gRes(c,g,m)})}
+function gTable(c,g){
+  var n=gSize(c,g),rows=[],i;
+  for(i=1;i<=n;i++)rows.push({pos:i,gp:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+  gFix(c,g).forEach(function(m){
+    var r=gRes(c,g,m);if(!r)return;
+    [[rows[m[0]-1],r.sa,r.sb],[rows[m[1]-1],r.sb,r.sa]].forEach(function(x){
+      var t=x[0];t.gp++;t.gf+=x[1];t.ga+=x[2];
+      if(x[1]>x[2]){t.w++;t.pts+=3}else if(x[1]===x[2]){t.d++;t.pts+=1}else t.l++;
+    });
+  });
+  function h2h(set){
+    var pts={};set.forEach(function(q){pts[q]=0});
+    gFix(c,g).forEach(function(m){
+      var r=gRes(c,g,m);if(!r||set.indexOf(m[0])<0||set.indexOf(m[1])<0)return;
+      if(r.sa>r.sb)pts[m[0]]+=3;else if(r.sa<r.sb)pts[m[1]]+=3;else{pts[m[0]]++;pts[m[1]]++}
+    });
+    return pts;
+  }
+  rows.forEach(function(r){r.gd=r.gf-r.ga});
+  rows.forEach(function(r){var set=rows.filter(function(x){return x.pts===r.pts}).map(function(x){return x.pos});r.h=set.length>1?h2h(set)[r.pos]:0});
+  rows.sort(function(a,b){return b.pts-a.pts||b.h-a.h||b.gd-a.gd||b.gf-a.gf||a.pos-b.pos});
+  return rows;
+}
+function cWho(c,g,pos){
+  var p=gPl(c,g,pos);
+  return p?'<span class="who">'+avatar(p.n,30)+'<span class="cw"><b>'+esc(p.n)+'</b>'+(p.t?'<small>'+esc(p.t)+'</small>':'')+'</span></span>':'<span class="who dim"><span class="av" style="--s:30px"><span>'+pos+'</span></span><span class="cw"><b>Player '+pos+'</b></span></span>';
+}
+function cCard(c,g,r){
+  var p=gPl(c,g,r.pos),nm=p?p.n:'Player '+r.pos,ph=p&&photos[p.n];
+  return '<div class="pcard'+(p?'':' empty-c')+'"><span class="pc-photo">'+(ph?'<img src="'+bsrc(ph)+'" alt="" onerror="this.remove()">':'<span class="mono">'+(p?esc(p.n.charAt(0)):r.pos)+'</span>')+
+    '<span class="pc-rate"><b>'+r.pts+'</b><small>PTS</small></span><span class="pc-name">'+esc(nm)+'</span></span>'+
+    '<span class="pc-stats"><span><b>'+(p&&p.t?esc(p.t):'–')+'</b>Club</span><span><b>'+r.gp+'</b>GP</span><span><b>'+r.w+'-'+r.d+'-'+r.l+'</b>W-D-L</span><span><b>'+r.gf+':'+r.ga+'</b>Goals</span></span></div>';
+}
+function cGroup(c,g){
+  var rows=gTable(c,g),fx=gFix(c,g),played=fx.filter(function(m){return gRes(c,g,m)}).length;
+  var tbl='<div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th class="l">მოთამაშე</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>'+
+    rows.map(function(r,i){
+      return '<tr'+(i<4?' class="q"':'')+'><td class="rank">'+(i+1)+'</td><td class="l">'+cWho(c,g,r.pos)+'</td><td>'+r.gp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td class="'+(r.gd>0?'pos':r.gd<0?'neg':'')+'">'+(r.gd>0?'+':'')+r.gd+'</td><td><b>'+r.pts+'</b></td></tr>';
+    }).join('')+'</tbody></table></div>';
+  var list='<div class="tablewrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>#</th><th class="l">მოთამაშე</th><th>ანგარიში</th><th class="l">მოთამაშე</th></tr></thead><tbody>'+
+    fx.map(function(m,i){var r=gRes(c,g,m);
+      return '<tr><td class="rank">'+(i+1)+'</td><td class="l'+(r&&r.sa>r.sb?' wn':'')+'">'+esc(gName(c,g,m[0]))+'</td><td>'+(r?'<b>'+r.sa+' : '+r.sb+'</b>':'<span class="dim">–</span>')+'</td><td class="l'+(r&&r.sb>r.sa?' wn':'')+'">'+esc(gName(c,g,m[1]))+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  var byPos=rows.slice().sort(function(a,b){return a.pos-b.pos});
+  return '<div><div class="sec-h"><div><h2>ჯგუფი '+g+'</h2><p>'+played+' / '+fx.length+' მატჩი · პირველი 4 გადის 1/4-ში</p></div></div>'+
+    '<div class="cards cc" style="margin-bottom:16px">'+byPos.map(function(r){return cCard(c,g,r)}).join('')+'</div>'+tbl+
+    '<div class="sec-h" style="margin-top:22px"><div><h2>მატჩები · ჯგუფი '+g+'</h2></div></div>'+list+'</div>';
+}
+function pEnt(c,code){
+  var m=/^([1-4])([AB])$/.exec(code);
+  if(m){
+    var g=m[2],pos=+m[1];
+    if(!gDone(c,g))return {lab:code};
+    var r=gTable(c,g)[pos-1],p=gPl(c,g,r.pos);
+    return {lab:code,n:gName(c,g,r.pos),t:p&&p.t};
+  }
+  var w=tieWin(c,code.slice(2));
+  return w||{lab:'Winner '+code.slice(2)};
+}
+function tieSum(d,id){
+  if(!d)return null;
+  if(id==='F')return d.m?{a:d.m[0],b:d.m[1],pw:d.m[2]}:null;
+  if(!d.l1||!d.l2)return null;
+  var a=d.l1[0]+d.l2[0],b=d.l1[1]+d.l2[1],pw=null;
+  if(a===b&&d.dec){a+=d.dec[0];b+=d.dec[1];pw=d.dec[2]||null}
+  return {a:a,b:b,pw:pw};
+}
+function tieWin(c,id){
+  var t=tieSum(c.playoff[id],id);if(!t)return null;
+  var side=t.a>t.b?0:t.b>t.a?1:(t.pw==='a'?0:t.pw==='b'?1:-1);
+  return side<0?null:pEnt(c,TIES[id][side]);
+}
+function tieCard(c,id){
+  var d=c.playoff[id]||{},codes=TIES[id],ents=[pEnt(c,codes[0]),pEnt(c,codes[1])],t=tieSum(d,id),fin=id==='F';
+  var w=t?(t.a>t.b?0:t.b>t.a?1:(t.pw==='a'?0:t.pw==='b'?1:-1)):-1;
+  function nm(e){return e.n?'<b>'+esc(e.n)+'</b>'+(e.t?'<small>'+esc(e.t)+'</small>':'')+'<em>'+esc(e.lab)+'</em>':'<b class="dim">'+esc(e.lab)+'</b>'}
+  function cell(v){return v==null?'<span class="dim">–</span>':v}
+  function row(k){
+    var cols=fin?'<td>'+cell(d.m&&d.m[k])+'</td>':'<td>'+cell(d.l1&&d.l1[k])+'</td><td>'+cell(d.l2&&d.l2[k])+'</td><td><b>'+(t?t[k?'b':'a']:'–')+'</b></td>';
+    return '<tr class="'+(w===k?'win':'')+'"><td class="l tn">'+nm(ents[k])+'</td>'+cols+'</tr>';
+  }
+  var head=fin?'<th>ანგარიში</th>':'<th>მატჩი 1</th><th>მატჩი 2</th><th>ჯამი</th>';
+  return '<div class="tie"><div class="tie-h">'+TIE_NAME[id]+(t&&t.pw?'<i class="pen">P</i>':'')+'</div><table><thead><tr><th class="l"></th>'+head+'</tr></thead><tbody>'+row(0)+row(1)+'</tbody></table></div>';
+}
+function cRules(c){
+  var rules=[
+    ['ჯგუფები','2 ჯგუფი (A და B), თითოეულში 6-6 მოთამაშე. 10 მოთამაშეზე 5-5, 11-ზე 6-5. ყველა ყველას ერთხელ ხვდება.'],
+    ['ქულები','მოგება 3 ქულა, ფრე 1, წაგება 0.'],
+    ['ჯგუფიდან გასვლა','თითო ჯგუფიდან პირველი 4 გადის.'],
+    ['თანაბარი ქულები','1) პირისპირ შედეგი, 2) გოლების სხვაობა, 3) გატანილი გოლები.'],
+    ['1/4 ფინალი','შინ და გასვლით: 1A–4B, 2B–3A, 1B–4A, 2A–3B.'],
+    ['1/2 ფინალი','შინ და გასვლით: (1A/4B)–(2B/3A) და (1B/4A)–(2A/3B).'],
+    ['ფინალი','1 მატჩი.'],
+    ['ორმატჩიანი დაპირისპირება','საპასუხო მატჩს შინ თამაშობს მაღალი ადგილის მქონე. გასვლაზე გატანილ გოლს უპირატესობა არ აქვს. თუ ჯამი ფრეა, თამაშდება მოკლე გადამწყვეტი მატჩი დამატებითი დროით და პენალტებით.'],
+    ['გუნდები','ყველა თავისას ირჩევს, ერთ გუნდს რამდენიმე კაციც შეიძლება აიღოს. გუნდი ჩემპიონატის ბოლომდე არ იცვლება.'],
+    ['ორგანიზაცია','2 ტელევიზორი: თითო ჯგუფი თავის ტელევიზორზე თამაშობს. სულ დაახლოებით 5.5 საათი.']
+  ];
+  return '<footer class="rules-foot"><h3>წესები · '+esc(c.name)+'</h3><ul>'+rules.map(function(r){return '<li><b>'+r[0]+'.</b> '+r[1]+'</li>'}).join('')+'</ul>'+
+    '<p><b>ჯგუფის მატჩების რიგი (6 კაციანი ჯგუფი, ციფრები ჯგუფში ადგილებია).</b> '+SCHED6.map(function(m){return m[0]+'–'+m[1]}).join(' · ')+'</p></footer>';
+}
+function cGroups(c){return '<div class="stack">'+cGroup(c,'A')+cGroup(c,'B')+'</div>'}
+function cPlayoff(c){
+  var ids=function(a){return a.map(function(i){return tieCard(c,i)}).join('')};
+  return '<div class="stack"><div><div class="sec-h"><div><h2>1/4 ფინალი</h2><p>საპასუხო მატჩს შინ თამაშობს მაღალი ადგილის მქონე</p></div></div><div class="ties">'+ids(['QF1','QF2','QF3','QF4'])+'</div></div>'+
+    '<div><div class="sec-h"><h2>1/2 ფინალი</h2></div><div class="ties">'+ids(['SF1','SF2'])+'</div></div>'+
+    '<div><div class="sec-h"><h2>ფინალი</h2></div><div class="ties">'+ids(['F'])+'</div></div></div>';
+}
+function viewChamps(){
+  var c=cInfo();
+  return '<div class="sec-h"><div><h2>Championships</h2></div></div>'+
+    '<nav class="views sub" aria-label="ჩემპიონატები">'+CHAMPS.map(function(x){return '<button data-act="champ" data-v="'+x.id+'"'+(x.id===c.id?' aria-current="true"':'')+'>'+esc(x.name)+'</button>'}).join('')+'</nav>'+
+    '<div class="sec-h" style="margin-bottom:-14px"><div><h2>'+esc(c.name)+'</h2><p>'+esc(c.sub)+'</p></div></div>'+
+    cGroups(c)+cPlayoff(c)+cRules(c);
+}
 function renderTop(){
   $('#tools').innerHTML=canEditUI()?'<button class="btn'+(S.editing?' on':'')+'" data-act="edit-toggle" aria-pressed="'+S.editing+'">'+(S.editing?'რედაქტირება ჩართულია':'რედაქტირება')+'</button>':'';
   var V=[['home','მთავარი'],['fc27','FC 27'],['champ','Championships'],['players','Players'],['hof','Hall of Fame'],['archive','Archive']];
@@ -1158,7 +1314,7 @@ function renderFoot(){
 function render(){
   renderTop();
   var v=S.view;
-  $('#app').innerHTML=v==='home'?viewLatest():v==='fc27'?viewFC27():v==='champ'?'<div class="sec-h"><div><h2>Championships</h2></div></div>'+emptyBox('მალე'):v==='archive'?viewArchive():v==='hof'?viewHof():viewPlayers();
+  $('#app').innerHTML=v==='home'?viewLatest():v==='fc27'?viewFC27():v==='champ'?viewChamps():v==='archive'?viewArchive():v==='hof'?viewHof():viewPlayers();
   renderDrawer();
   renderFoot();
 }
@@ -1277,6 +1433,7 @@ document.addEventListener('click',function(e){
   if(el.classList.contains('scrim')&&dl)return;
   var act=el.dataset.act;
   if(act==='season'){S.season=el.dataset.v;S.arch=el.dataset.v;persist();render()}
+  else if(act==='champ'){S.champ=el.dataset.v;render()}
   else if(act==='sub'){S.sub=el.dataset.v;persist();render()}
   else if(act==='view'){e.preventDefault();S.view=el.dataset.v;S.season=S.view==='archive'?S.arch:'27';persist();render()}
   else if(act==='h2h'){var sl=+el.dataset.s,vv=el.dataset.v;if(S.h2[1-sl]===vv)S.h2[1-sl]=S.h2[sl];S.h2[sl]=vv;render()}
