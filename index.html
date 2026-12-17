@@ -48,7 +48,7 @@ button{cursor:pointer}
 
 /* top bar */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;border-bottom:1px solid var(--line-soft)}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none;flex:none}
 .brand .logo{height:54px;width:auto;display:block;flex:none}
 .brand .mark{font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:.02em;line-height:1}
 .brand .mark i{font-style:normal;color:var(--accent)}
@@ -77,6 +77,17 @@ button{cursor:pointer}
 .views button{background:none;border:0;padding:12px 14px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .views button[aria-current="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 
+.top .views{border-bottom:0;margin:0 0 0 22px;flex:1;min-width:0;gap:2px}
+.top .views button{padding:9px 13px;margin:0;font-size:15px}
+#tools{margin-left:auto}
+.views.sub{margin:0 0 4px}
+.hc-t .cx b{color:var(--fg);font-weight:600;margin-left:2px}
+@media (max-width:720px){
+  .top{position:static;flex-wrap:wrap;gap:8px 12px;padding-block:10px 0}
+  .brand .logo{height:44px}.brand .mark{font-size:22px}
+  .top .views{order:3;flex:1 0 100%;margin:0;border-top:1px solid var(--line-soft)}
+  .top .views button{padding:11px 12px}
+}
 main{padding-top:22px;display:flex;flex-direction:column;gap:34px}
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .sec-h h2{margin:0;font-family:var(--f-display);font-weight:600;font-size:24px;letter-spacing:.02em;line-height:1.1;text-wrap:balance}
@@ -383,11 +394,10 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 <body>
 <div class="shell">
   <header class="top">
-    <div class="brand"><img class="logo" src="img/logo.png" alt="ბირჟის სკამი" onerror="this.remove()"><span class="mark">Birja FIFA <i>24/7</i></span></div>
+    <a class="brand" href="#" data-act="view" data-v="home"><img class="logo" src="img/logo.png" alt="ბირჟის სკამი" onerror="this.remove()"><span class="mark">Birja FIFA <i>24/7</i></span></a>
+    <nav class="views" id="views" aria-label="გვერდები"></nav>
     <div id="tools"></div>
   </header>
-  <section class="hero" id="hero"></section>
-  <nav class="views" id="views" aria-label="გვერდები"></nav>
   <main id="app"></main>
   <footer class="foot" id="foot"></footer>
 </div>
@@ -406,15 +416,16 @@ var DOCKEYS=['s25-singles','s25-doubles','s26-singles','s26-doubles','s27-single
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-var S={h2:['Mirian','Shota'],arch:'26',season:'27',view:'table',mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
+var S={h2:['Mirian','Shota'],arch:'26',season:'27',view:'home',sub:'table',mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
 try{
   var sv=JSON.parse(localStorage.getItem('eafc-league')||'{}');
-  if(['table','players'].indexOf(sv.view)>-1)S.view=sv.view;
+  if(['home','fc27','players','hof'].indexOf(sv.view)>-1)S.view=sv.view;
+  if(['table','h2h'].indexOf(sv.sub)>-1)S.sub=sv.sub;
   if(['25','26'].indexOf(sv.arch)>-1)S.arch=sv.arch;
   if([5,10,15].indexOf(sv.formN)>-1)S.formN=sv.formN;
   if(['singles','doubles'].indexOf(sv.mode)>-1)S.mode=sv.mode;
 }catch(e){}
-function persist(){try{localStorage.setItem('eafc-league',JSON.stringify({arch:S.arch,view:S.view==='archive'?'table':S.view,mode:S.mode,formN:S.formN}))}catch(e){}}
+function persist(){try{localStorage.setItem('eafc-league',JSON.stringify({arch:S.arch,view:S.view==='archive'||S.view==='champ'?'home':S.view,sub:S.sub,mode:S.mode,formN:S.formN}))}catch(e){}}
 
 /* ---------- data layer ---------- */
 var PSEED={
@@ -988,10 +999,13 @@ function renderDrawer(){
 var CLUB_OVR={'Real Madrid':86,'Man City':86,'Barcelona':85,'Bayern':85,'PSG':85,'Liverpool':85,'Arsenal':85,'Inter':84,'Atletico Madrid':83,'Chelsea':83,'Man Utd':82,'Juventus':82,'France':87,'England':86,'Spain':86,'Portugal':86,'Brazil':85,'Japan':81,"Cote d' Ivoire":80};
 function normMatch(mode,m){
   var t=function(side){return mode==='singles'?[m[side]]:m[side]};
-  return {mode:mode,n:m.n,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb},pw:m.sa===m.sb?(m.pw||null):null};
+  return {mode:mode,n:m.n,s:m._s,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb},pw:m.sa===m.sb?(m.pw||null):null};
 }
 function winnerSide(x){return x.a.g>x.b.g?'a':x.b.g>x.a.g?'b':(x.pw||null)}
 function all27(mode){return getMatches(mode,['27']).filter(function(m){return !(m.sa===m.sb&&!m.pw)}).map(function(m){return normMatch(mode,m)})}
+function allS(mode){return getMatches(mode,SEASONS).filter(function(m){return !(m.sa===m.sb&&!m.pw)}).map(function(m){return normMatch(mode,m)})}
+function ordX(x){return (+x.s)*1000+x.n}
+function sTag(x){return '#'+x.n+' (Season FC '+x.s+')'}
 function namesTxt(arr){return arr.map(esc).join(' &amp; ')}
 function avs(names,size){return names.map(function(q){return avatar(q,size)}).join('')}
 
@@ -1057,7 +1071,7 @@ function viewH2H(){
 function entKey(names){return names.length>1?pairKey(names):names[0]}
 function ctxOf(sd){
   var cl=[sd.me.club,sd.op.club].filter(Boolean);
-  return 'vs '+namesTxt(sd.op.names)+(cl.length===2?' · '+esc(cl[0])+' v '+esc(cl[1]):'')+' · #'+sd.x.n;
+  return 'vs '+namesTxt(sd.op.names)+(cl.length===2?' · '+esc(cl[0])+' v '+esc(cl[1]):'')+' · '+sTag(sd.x)+' <b>'+sd.gf+':'+sd.ga+'</b>';
 }
 function hofCard(title,tip,entries,empty){
   var rows=entries.map(function(e,i){
@@ -1067,13 +1081,13 @@ function hofCard(title,tip,entries,empty){
 }
 function topN(arr,cmp,n){return arr.slice().sort(cmp).slice(0,n||3)}
 function viewHof(){
-  var mode=S.mode,ms=all27(mode);
-  var h='<div class="sec-h"><div><h2>Hall of fame</h2><p>ითვლება მხოლოდ EA FC 27-ის სეზონით · რეკორდები '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div>'+segMode()+'</div>';
-  if(!ms.length)return h+emptyBox('ამ ფორმატში EA FC 27-ში ჯერ არ არის მატჩი.');
+  var mode=S.mode,ms=allS(mode);
+  var h='<div class="sec-h"><div><h2>Hall of fame</h2><p>ითვლება ყველა სეზონი ერთად: EA FC 25 · 26 · 27 · რეკორდები '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div>'+segMode()+'</div>';
+  if(!ms.length)return h+emptyBox('ამ ფორმატში ჯერ არ არის მატჩი.');
   var sides=[];
   ms.forEach(function(x){['a','b'].forEach(function(sd){var o=sd==='a'?'b':'a';sides.push({x:x,me:x[sd],op:x[o],gf:x[sd].g,ga:x[o].g,win:winnerSide(x)===sd})})});
   function ent(sd,val){return {names:sd.me.names,main:namesTxt(sd.me.names),ctx:ctxOf(sd),val:val}}
-  var byRecent=function(a,b){return b.x.n-a.x.n};
+  var byRecent=function(a,b){return ordX(b.x)-ordX(a.x)};
   var cards=[];
   cards.push(hofCard('Most goals in a match','ერთ მატჩში ერთი მხარის მიერ გატანილი ყველაზე მეტი გოლი.',
     topN(sides,function(a,b){return (b.gf-a.gf)||((b.gf-b.ga)-(a.gf-a.ga))||byRecent(a,b)}).map(function(sd){return ent(sd,sd.gf+':'+sd.ga)})));
@@ -1083,12 +1097,12 @@ function viewHof(){
   cards.push(hofCard('Giant killer','ყველაზე სუსტი გუნდით ყველაზე ძლიერზე მოგება: გადამწყვეტია სხვაობა კლუბების OVR რეიტინგებს შორის. რეიტინგები სავარაუდოა.',
     topN(gk,function(a,b){return ((CLUB_OVR[b.op.club]-CLUB_OVR[b.me.club])-(CLUB_OVR[a.op.club]-CLUB_OVR[a.me.club]))||((b.gf-b.ga)-(a.gf-a.ga))||byRecent(a,b)}).map(function(sd){
       var e=ent(sd,'+'+(CLUB_OVR[sd.op.club]-CLUB_OVR[sd.me.club])+' OVR');
-      e.ctx='vs '+namesTxt(sd.op.names)+' · '+esc(sd.me.club)+' '+CLUB_OVR[sd.me.club]+' v '+esc(sd.op.club)+' '+CLUB_OVR[sd.op.club]+' · '+sd.gf+':'+sd.ga+' · #'+sd.x.n;return e}),
+      e.ctx='vs '+namesTxt(sd.op.names)+' · '+esc(sd.me.club)+' '+CLUB_OVR[sd.me.club]+' v '+esc(sd.op.club)+' '+CLUB_OVR[sd.op.club]+' · '+sTag(sd.x)+' <b>'+sd.gf+':'+sd.ga+'</b>';return e}),
     'ჯერ არ არის მატჩი, სადაც სუსტი კლუბი ძლიერს მოუგებდა.'));
   cards.push(hofCard('Highest-scoring match','ორივე მხარის გოლების ჯამით ყველაზე შედეგიანი მატჩი.',
-    topN(ms,function(a,b){return ((b.a.g+b.b.g)-(a.a.g+a.b.g))||(b.n-a.n)}).map(function(x){
+    topN(ms,function(a,b){return ((b.a.g+b.b.g)-(a.a.g+a.b.g))||(ordX(b)-ordX(a))}).map(function(x){
       var cl=[x.a.club,x.b.club].filter(Boolean);
-      return {names:[],main:namesTxt(x.a.names)+' '+x.a.g+' : '+x.b.g+' '+namesTxt(x.b.names),ctx:(cl.length===2?esc(cl[0])+' v '+esc(cl[1])+' · ':'')+'#'+x.n,val:x.a.g+x.b.g}})));
+      return {names:[],main:namesTxt(x.a.names)+' '+x.a.g+' : '+x.b.g+' '+namesTxt(x.b.names),ctx:(cl.length===2?esc(cl[0])+' v '+esc(cl[1])+' · ':'')+sTag(x),val:x.a.g+x.b.g}})));
   /* streaks and counts per player (1×1) or per pair (2×2) */
   var per={};
   sides.forEach(function(sd){var k=entKey(sd.me.names);(per[k]=per[k]||[]).push(sd)});
@@ -1098,11 +1112,11 @@ function viewHof(){
       var best=null,cur=null;
       per[k].forEach(function(sd){
         var r=sd.win?'W':'L';
-        if(r===val){if(!cur)cur={k:k,len:0,from:sd.x.n};cur.len++;cur.to=sd.x.n;if(!best||cur.len>=best.len)best={k:cur.k,len:cur.len,from:cur.from,to:cur.to}}else cur=null;
+        if(r===val){if(!cur)cur={k:k,len:0,from:sd.x.n,fs:sd.x.s};cur.len++;cur.to=sd.x.n;cur.ts=sd.x.s;if(!best||cur.len>=best.len)best={k:cur.k,len:cur.len,from:cur.from,to:cur.to,fs:cur.fs,ts:cur.ts}}else cur=null;
       });
       if(best)out.push(best);
     });
-    return topN(out,function(a,b){return (b.len-a.len)||(b.to-a.to)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k.replace(' & ',' & ')),ctx:'#'+r.from+' – #'+r.to,val:r.len}});
+    return topN(out,function(a,b){return (b.len-a.len)||((+b.ts)*1000+b.to)-((+a.ts)*1000+a.to)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k),ctx:(r.fs===r.ts?'#'+r.from+' – #'+r.to+' (Season FC '+r.ts+')':'FC '+r.fs+' #'+r.from+' – FC '+r.ts+' #'+r.to),val:r.len}});
   }
   cards.push(hofCard('Longest win streak','ზედიზედ მოგებული მატჩების ყველაზე გრძელი სერია. პენალტებზე მოგებაც ითვლება.',runs('W')));
   cards.push(hofCard('Longest losing streak','ზედიზედ წაგებული მატჩების ყველაზე გრძელი სერია.',runs('L')));
@@ -1114,7 +1128,7 @@ function viewHof(){
   cards.push(hofCard('Penalty shootout wins','პენალტების სერიაში მოგებული მატჩები.',counts(function(sd){return sd.gf===sd.ga&&sd.win}),'ჯერ არ არის პენალტებით მოგებული მატჩი.'));
   var sot=sides.filter(function(sd){return sd.me.sot!=null});
   cards.push(hofCard('Most shots on target in a match','ერთ მატჩში ყველაზე მეტი კარში დარტყმა (მხოლოდ იმ მატჩებიდან, სადაც Match Facts არის).',
-    topN(sot,function(a,b){return (b.me.sot-a.me.sot)||byRecent(a,b)}).map(function(sd){var e=ent(sd,sd.me.sot);e.ctx=ctxOf(sd)+' · '+sd.gf+':'+sd.ga;return e}),'ჯერ არ არის Match Facts.'));
+    topN(sot,function(a,b){return (b.me.sot-a.me.sot)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.me.sot)}),'ჯერ არ არის Match Facts.'));
   return h+'<div class="hof">'+cards.join('')+'</div>';
 }
 
@@ -1122,12 +1136,19 @@ function viewHof(){
 function canEditUI(){return !!db&&canWrite!==false}
 function renderTop(){
   $('#tools').innerHTML=canEditUI()?'<button class="btn'+(S.editing?' on':'')+'" data-act="edit-toggle" aria-pressed="'+S.editing+'">'+(S.editing?'რედაქტირება ჩართულია':'რედაქტირება')+'</button>':'';
-  var n1=getMatches('singles').length,n2=getMatches('doubles').length,n3=dreamVisible()?(docOf('s25-dream').matches||[]).length:0;
-  var line=n1+' Singles · '+n2+' Doubles'+(n3?' · '+n3+' Dream Team':'')+' მატჩი';
-  $('#hero').innerHTML='<div><div class="numeral">'+(S.season==='all'?'ALL':'<small>FC</small>'+S.season)+'</div><p class="hero-sub">'+(S.season==='all'?'ყველა სეზონი ერთად · ':'')+line+'</p></div>'+
-    (S.view==='archive'?'<div class="seg" role="group" aria-label="სეზონი">'+['25','26'].map(function(s){return '<button data-act="season" data-v="'+s+'" aria-pressed="'+(S.season===s)+'">EA FC '+s+'</button>'}).join('')+'</div>':'');
-  var V=[['table','ცხრილი'],['players','მოთამაშეები'],['h2h','Head to head'],['hof','Hall of fame'],['archive','Archive']];
+  var V=[['home','მთავარი'],['fc27','FC 27'],['champ','Championships'],['players','Players'],['hof','Hall of Fame'],['archive','Archive']];
   $('#views').innerHTML=V.map(function(v){return '<button data-act="view" data-v="'+v[0]+'"'+(S.view===v[0]?' aria-current="true"':'')+'>'+v[1]+'</button>'}).join('');
+}
+function countLine(){return getMatches('singles').length+' Singles · '+getMatches('doubles').length+' Doubles მატჩი'}
+function viewFC27(){
+  var sub=[['table','ცხრილი'],['h2h','Head to head']];
+  return '<div><div class="sec-h"><div><h2>EA FC 27</h2><p>'+countLine()+'</p></div></div>'+
+    '<nav class="views sub" aria-label="FC 27">'+sub.map(function(v){return '<button data-act="sub" data-v="'+v[0]+'"'+(S.sub===v[0]?' aria-current="true"':'')+'>'+v[1]+'</button>'}).join('')+'</nav></div>'+
+    (S.sub==='h2h'?viewH2H():viewTable());
+}
+function viewArchive(){
+  return '<div class="sec-h"><div><h2>Archive</h2><p>EA FC '+S.season+' · '+countLine()+'</p></div><div class="seg" role="group" aria-label="სეზონი">'+['25','26'].map(function(s){return '<button data-act="season" data-v="'+s+'" aria-pressed="'+(S.season===s)+'">EA FC '+s+'</button>'}).join('')+'</div></div>'+
+    viewTable()+'<div style="margin-top:36px">'+viewPlayers()+'</div>';
 }
 function renderFoot(){
   var st=!booted?'<span class="dot"></span>მონაცემები იტვირთება…':db?(liveOk?'<span class="dot live"></span>მონაცემები ცოცხლად ინახება და ყველას ერთნაირად ჩანს.':'<span class="dot"></span>მონაცემები იტვირთება…'):'';
@@ -1136,7 +1157,7 @@ function renderFoot(){
 function render(){
   renderTop();
   var v=S.view;
-  $('#app').innerHTML=v==='table'?viewLatest()+viewTable():v==='archive'?viewTable()+'<div style="margin-top:36px">'+viewPlayers()+'</div>':v==='h2h'?viewH2H():v==='hof'?viewHof():viewPlayers();
+  $('#app').innerHTML=v==='home'?viewLatest():v==='fc27'?viewFC27():v==='champ'?'<div class="sec-h"><div><h2>Championships</h2></div></div>'+emptyBox('მალე'):v==='archive'?viewArchive():v==='hof'?viewHof():viewPlayers();
   renderDrawer();
   renderFoot();
 }
@@ -1255,7 +1276,8 @@ document.addEventListener('click',function(e){
   if(el.classList.contains('scrim')&&dl)return;
   var act=el.dataset.act;
   if(act==='season'){S.season=el.dataset.v;S.arch=el.dataset.v;persist();render()}
-  else if(act==='view'){S.view=el.dataset.v;S.season=S.view==='archive'?S.arch:'27';persist();render()}
+  else if(act==='sub'){S.sub=el.dataset.v;persist();render()}
+  else if(act==='view'){e.preventDefault();S.view=el.dataset.v;S.season=S.view==='archive'?S.arch:'27';persist();render()}
   else if(act==='h2h'){var sl=+el.dataset.s,vv=el.dataset.v;if(S.h2[1-sl]===vv)S.h2[1-sl]=S.h2[sl];S.h2[sl]=vv;render()}
   else if(act==='lm'){var tr=$('#lm-'+el.dataset.t);if(tr)tr.scrollBy({left:(+el.dataset.d)*(tr.firstElementChild?tr.firstElementChild.getBoundingClientRect().width+10:280),behavior:'smooth'})}
   else if(act==='mode'){S.mode=el.dataset.v;persist();render()}
