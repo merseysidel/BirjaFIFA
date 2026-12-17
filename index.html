@@ -106,6 +106,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .tbl tr:last-child td{border-bottom:0}
 .tbl th.l,.tbl td.l{text-align:left}
 .tbl th:first-child:not(.l){text-align:center}
+.tbl.gt td.l{width:100%}.tbl.gt th,.tbl.gt td{padding-inline:7px}.tbl.gt td.rank{padding-inline:6px}
+@media (max-width:480px){.tbl.gt td.l{white-space:normal}.tbl.gt .who{gap:6px}.tbl.gt .av{--s:24px!important}.tbl.gt th,.tbl.gt td{padding-inline:4px}.tbl.gt td.rank{padding-inline:3px;width:22px}}
 .tbl tbody tr[data-act]{cursor:pointer}
 .tbl tbody tr[data-act]:hover td{background:var(--accent-soft)}
 .tbl td.rank{width:38px;color:var(--muted);font-family:var(--f-display);font-size:25px;text-align:center;padding-inline:6px}
@@ -1374,13 +1376,13 @@ function gTable(c,g){
 }
 function cWho(c,g,pos){
   var p=gPl(c,g,pos);
-  return p?'<span class="who">'+avatar(p.n,30)+'<span class="cw"><b>'+esc(p.n)+'</b>'+(p.t?'<small>'+esc(p.t)+'</small>':'')+'</span></span>':'<span class="who dim"><span class="av" style="--s:30px"><span>'+pos+'</span></span><span class="cw"><b>Player '+pos+'</b></span></span>';
+  return p?'<span class="who">'+avatar(p.n,30)+'<span class="cw"><b>'+esc(p.n)+'</b>'+(p.t?'<small>'+esc(p.t)+'</small>':'')+'</span></span>':'<span class="who dim"><span class="cw"><b>Player '+pos+'</b></span></span>';
 }
 function cGroup(c,g){
   var rows=gTable(c,g),fx=gFix(c,g),played=fx.filter(function(m){return gRes(c,g,m)}).length;
-  var tbl='<div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th class="l">Player</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>'+
+  var tbl='<div class="tablewrap"><table class="tbl gt"><thead><tr><th>#</th><th class="l">Player</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Pts</th></tr></thead><tbody>'+
     rows.map(function(r,i){
-      return '<tr'+(i<4?' class="q"':'')+' data-act="cprof" data-g="'+g+'" data-pos="'+r.pos+'"><td class="rank">'+(i+1)+'</td><td class="l">'+cWho(c,g,r.pos)+'</td><td>'+r.gp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td class="'+(r.gd>0?'pos':r.gd<0?'neg':'')+'">'+(r.gd>0?'+':'')+r.gd+'</td><td><b>'+r.pts+'</b></td></tr>';
+      return '<tr'+(i<4?' class="q"':'')+' data-act="cprof" data-g="'+g+'" data-pos="'+r.pos+'"><td class="rank">'+(i+1)+'</td><td class="l">'+cWho(c,g,r.pos)+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td><b>'+r.pts+'</b></td></tr>';
     }).join('')+'</tbody></table></div>';
   var list='<div class="tablewrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>#</th><th class="l">Player</th><th>ანგარიში</th><th class="l">Player</th></tr></thead><tbody>'+
     fx.map(function(m,i){var r=gRes(c,g,m);
