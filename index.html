@@ -1111,7 +1111,7 @@ function lrHtml(x,mode,attrs,extra){
   return '<div class="lr'+(w==='a'?' wa':w==='b'?' wb':'')+(extra||'')+'"'+(attrs||'')+'>'+side('a')+'<div class="lr-sc"><span class="no">#'+x.n+(extra?'<span class="mfi" title="Match Facts">'+MFI+'</span>':'')+'</span><span class="sc"><b class="'+(w==='a'?'w':'l')+'">'+x.a.g+'</b><i>:</i><b class="'+(w==='b'?'w':'l')+'">'+x.b.g+'</b>'+(pen?'<i class="pen">P</i>':'')+'</span></div>'+side('b')+'</div>';
 }
 function latestList(mode){
-  var last=all27(mode).sort(function(p,q){return p.n-q.n}).slice(-5).reverse();
+  var last=all27(mode).sort(function(p,q){return p.n-q.n}).slice(-7).reverse();
   var rows=last.map(function(x){
     var ok=hasMF(rawMatch(mode,x.s,x.n));
     return lrHtml(x,mode,ok?' data-act="mf" data-m="'+mode+'" data-s="'+x.s+'" data-n="'+x.n+'"':'',ok?' mf':'');
