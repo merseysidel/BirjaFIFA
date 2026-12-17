@@ -295,7 +295,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .hc-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line-soft);color:var(--muted)}
 .hc-r.top{color:var(--fg);padding:12px 0}
 .hc-av{display:flex;gap:3px;min-width:0}
-.hc-t .nm{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-t .nm{display:block;font-weight:500;overflow-wrap:anywhere}
 .hc-r.top .nm{font-weight:600}
 .hc-t .cx{display:block;font-size:12px;opacity:.85;line-height:1.35}
 .hc-r .v{font-family:var(--f-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
@@ -389,6 +389,7 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
   .dr-id .av{--s:72px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:720px){.hc-r{gap:8px}.hc-r.top .v{font-size:24px}.hc-r .v{font-size:18px}.hc-r .hc-av .av{width:24px;height:24px}.hc-r.top .hc-av .av{width:30px;height:30px}}
 </style>
 </head>
 <body>
