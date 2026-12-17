@@ -1391,9 +1391,12 @@ function viewArchive(){
   return '<div class="sec-h"><div><h2>Archive</h2><p>EA FC '+S.season+' · '+countLine()+'</p></div><div class="seg" role="group" aria-label="სეზონი">'+['25','26'].map(function(s){return '<button data-act="season" data-v="'+s+'" aria-pressed="'+(S.season===s)+'">EA FC '+s+'</button>'}).join('')+'</div></div>'+
     viewTable()+'<div style="margin-top:36px">'+viewPlayers()+'</div>';
 }
+var LAST_UPDATE='17 Dec 2026'; /* bump on every data update */
 function renderFoot(){
   var st=!booted?'<span class="dot"></span>მონაცემები იტვირთება…':db?(liveOk?'<span class="dot live"></span>მონაცემები ცოცხლად ინახება და ყველას ერთნაირად ჩანს.':'<span class="dot"></span>მონაცემები იტვირთება…'):'';
-  $('#foot').innerHTML=(st?'<div>'+st+'</div>':'')+((S.view==='champ'||S.view==='fc27')?'<div>თუ მატჩი ძირითად დროში ფრედ მთავრდება, გამარჯვებულს პენალტები ადგენს და მას W ეწერება. GF და GA მხოლოდ ძირითადი დროის გოლებს ითვლის.</div>':'');
+  var mx=function(d){var l=(docOf(d)||{}).matches||[];return l.reduce(function(k,m){return Math.max(k,m.n||0)},0)};
+  var upd='<div>Last updated '+LAST_UPDATE+' · Singles #'+mx('s27-singles')+' · Doubles #'+mx('s27-doubles')+'</div>';
+  $('#foot').innerHTML=(st?'<div>'+st+'</div>':'')+((S.view==='champ'||S.view==='fc27')?'<div>თუ მატჩი ძირითად დროში ფრედ მთავრდება, გამარჯვებულს პენალტები ადგენს და მას W ეწერება. GF და GA მხოლოდ ძირითადი დროის გოლებს ითვლის.</div>':'')+upd;
 }
 function render(){
   renderTop();
