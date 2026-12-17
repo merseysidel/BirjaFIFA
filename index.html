@@ -462,6 +462,15 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
   .tabbar button[aria-current="true"]{color:var(--fg)}
   .tabbar button[aria-current="true"] svg{color:var(--accent)}
 }
+.lr,.mc{position:relative}
+.mf{cursor:pointer}.lr.mf:hover,.mc.mf:hover{border-color:#3b5863}
+.mfi{position:absolute;top:7px;right:9px;color:var(--muted);opacity:.75;line-height:0}
+.dlg.mf{width:min(620px,100%);cursor:default}
+.mf-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.mf-h h3{margin:0}.mf-h p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.dlg.mf .lr{margin-bottom:14px}
+.mf-bar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--line);margin:-4px 16px 10px}
+.mf-bar i{display:block;background:var(--fg);opacity:.85}
 </style>
 </head>
 <body>
@@ -725,7 +734,8 @@ function matchCard(m,mode){
     var at=' data-s="'+m._s+'" data-mode="'+mode+'" data-n="'+m.n+'"';
     act='<div class="macts"><button class="btn sm" data-act="edit-match"'+at+'>შეცვლა</button><button class="btn sm danger" data-act="del-match"'+at+'>წაშლა</button></div>';
   }
-  return '<div class="mc"><span class="mc-n">'+m.n+(pend?'<i class="pend">Penalty winner?</i>':'')+'</span>'+row(a,ca,m.sa,wa,level&&wa)+row(b,cb,m.sb,wb,level&&wb)+act+'</div>';
+  var mfOk=hasMF(m)&&mode!=='dream',mfa=mfOk?' data-act="mf" data-m="'+mode+'" data-s="'+m._s+'" data-n="'+m.n+'"':'';
+  return '<div class="mc'+(mfOk?' mf':'')+'"'+mfa+'><span class="mc-n">'+m.n+(pend?'<i class="pend">Penalty winner?</i>':'')+'</span>'+row(a,ca,m.sa,wa,level&&wa)+row(b,cb,m.sb,wb,level&&wb)+act+(mfOk?'<span class="mfi" title="Match Facts">'+MFI+'</span>':'')+'</div>';
 }
 function matchGrid(mode,ms){
   if(!ms.length)return emptyBox('ამ სეზონში ჯერ არ არის მატჩი.');
@@ -1114,17 +1124,33 @@ function latestStrip(mode){
   }).join('');
   return '<div class="lm-sec"><div class="sec-h"><div><h2>ბოლო მატჩები · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · ბოლო '+last.length+' მატჩი, ახლიდან ძველისკენ</p></div><div class="lm-nav"><button class="btn sm" data-act="lm" data-t="'+mode+'" data-d="-1" aria-label="უკან">‹</button><button class="btn sm" data-act="lm" data-t="'+mode+'" data-d="1" aria-label="წინ">›</button></div></div><div class="lm-track" id="lm-'+mode+'" tabindex="0">'+cards+'</div></div>';
 }
+var MFI='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>';
+function rawMatch(mode,s,n){return (docOf('s'+s+'-'+mode).matches||[]).filter(function(m){return m.n===n})[0]}
+function hasMF(m){return !!m&&m.pa!=null&&m.pb!=null}
+function lrHtml(x,mode,attrs,extra){
+  var w=winnerSide(x),pen=x.a.g===x.b.g,sz=mode==='singles'?34:24;
+  function side(sd){
+    var e=x[sd];
+    return '<div class="lr-s '+sd+(w===sd?' win':'')+'"><span class="lr-av">'+avs(e.names,sz)+'</span><span class="t"><span class="nm">'+namesTxt(e.names)+'</span>'+(e.club?'<span class="cl">'+esc(e.club)+'</span>':'')+'</span></div>';
+  }
+  return '<div class="lr'+(w==='a'?' wa':w==='b'?' wb':'')+(extra||'')+'"'+(attrs||'')+'>'+side('a')+'<div class="lr-sc"><span class="no">#'+x.n+'</span><span class="sc"><b class="'+(w==='a'?'w':'l')+'">'+x.a.g+'</b><i>:</i><b class="'+(w==='b'?'w':'l')+'">'+x.b.g+'</b>'+(pen?'<i class="pen">P</i>':'')+'</span></div>'+side('b')+(extra?'<span class="mfi" title="Match Facts">'+MFI+'</span>':'')+'</div>';
+}
 function latestList(mode){
   var last=all27(mode).sort(function(p,q){return p.n-q.n}).slice(-5).reverse();
   var rows=last.map(function(x){
-    var w=winnerSide(x),pen=x.a.g===x.b.g,sz=mode==='singles'?34:24;
-    function side(sd){
-      var e=x[sd];
-      return '<div class="lr-s '+sd+(w===sd?' win':'')+'">'+'<span class="lr-av">'+avs(e.names,sz)+'</span><span class="t"><span class="nm">'+namesTxt(e.names)+'</span>'+(e.club?'<span class="cl">'+esc(e.club)+'</span>':'')+'</span></div>';
-    }
-    return '<div class="lr'+(w==='a'?' wa':w==='b'?' wb':'')+'">'+side('a')+'<div class="lr-sc"><span class="no">#'+x.n+'</span><span class="sc"><b class="'+(w==='a'?'w':'l')+'">'+x.a.g+'</b><i>:</i><b class="'+(w==='b'?'w':'l')+'">'+x.b.g+'</b>'+(pen?'<i class="pen">P</i>':'')+'</span></div>'+side('b')+'</div>';
+    var ok=hasMF(rawMatch(mode,x.s,x.n));
+    return lrHtml(x,mode,ok?' data-act="mf" data-m="'+mode+'" data-s="'+x.s+'" data-n="'+x.n+'"':'',ok?' mf':'');
   }).join('');
   return '<div class="hm-col"><div class="sec-h"><div><h2>'+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · ბოლო '+last.length+' მატჩი</p></div><button class="btn sm" data-act="goall" data-m="'+mode+'">ყველა მატჩი</button></div><div class="lr-list">'+(rows||emptyBox('ჯერ არ არის მატჩი.'))+'</div></div>';
+}
+function openMF(mode,sn,n){
+  var m=rawMatch(mode,sn,n);if(!hasMF(m))return;
+  var x=normMatch(mode,Object.assign({_s:sn},m));
+  function row(label,a,b,sfx){var f=function(v){return v==null?'–':v+(sfx||'')};return '<div class="h2-st"><b>'+f(a)+'</b><span>'+label+'</span><b>'+f(b)+'</b></div>'}
+  var tot=(m.pa+m.pb)||1,pa=Math.round(m.pa/tot*100);
+  var rows=row('Possession',m.pa,m.pb,'%')+'<div class="mf-bar"><i style="width:'+pa+'%"></i></div>'+row('Shots on target',m.sota,m.sotb)+row('Yellow cards',m.ya,m.yb)+row('Red cards',m.ra,m.rb);
+  $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg mf" role="dialog" aria-modal="true" aria-label="Match Facts"><div class="mf-h"><div><h3>Match Facts</h3><p>EA FC '+sn+' · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+' · #'+n+'</p></div><button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div>'+
+    lrHtml(x,mode,'','')+'<div class="h2-stats">'+rows+'</div></div></div>';
 }
 function viewLatest(){return '<div class="hero-img"><img src="img/fc27-banner.jpg" alt="EA SPORTS FC 27"></div><div class="hm">'+latestList('singles')+latestList('doubles')+'</div>'}
 
@@ -1517,6 +1543,8 @@ document.addEventListener('click',function(e){
   if(el.classList.contains('scrim')&&dl)return;
   var act=el.dataset.act;
   if(act==='season'){S.season=el.dataset.v;S.arch=el.dataset.v;persist();render()}
+  else if(act==='mf'){openMF(el.dataset.m,el.dataset.s,Number(el.dataset.n))}
+  else if(act==='mfclose'){closeEditor()}
   else if(act==='goall'){S.cp=null;S.view='fc27';S.sub='table';S.mode=el.dataset.m;S.season='27';try{if(location.hash)history.pushState(null,'',location.pathname+location.search)}catch(err){}persist();render();window.scrollTo(0,0)}
   else if(act==='gochamp'){S.cp=null;S.view='champ';S.champ=el.dataset.v;S.season='27';try{history.pushState(null,'','#championships')}catch(err){}persist();render();window.scrollTo(0,0)}
   else if(act==='champ'){S.champ=el.dataset.v;render()}
