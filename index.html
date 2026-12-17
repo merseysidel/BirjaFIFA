@@ -1106,11 +1106,7 @@ function latestList(mode){
   }).join('');
   return '<div class="hm-col"><div class="sec-h"><div><h2>'+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · ბოლო '+last.length+' მატჩი</p></div><button class="btn sm" data-act="goall" data-m="'+mode+'">ყველა მატჩი</button></div><div class="lr-list">'+(rows||emptyBox('ჯერ არ არის მატჩი.'))+'</div></div>';
 }
-function champBanner(){
-  return '<section class="cb"><div class="cb-t"><h2>Championships</h2><p>ბირჟის ჩემპიონატები და ტურნირები. აირჩიე და გახსენი ჯგუფები, მატჩები და playoff.</p></div><div class="cb-l">'+
-    CHAMPS.map(function(c){return '<button class="cb-i" data-act="gochamp" data-v="'+c.id+'"><b>'+esc(c.name)+'</b><span>'+esc(c.sub)+'</span><em>გახსნა</em></button>'}).join('')+'</div></section>';
-}
-function viewLatest(){return '<div class="hm">'+latestList('singles')+latestList('doubles')+'</div>'+champBanner()}
+function viewLatest(){return '<div class="hm">'+latestList('singles')+latestList('doubles')+'</div>'}
 
 function h2Row(slot){
   return '<div class="h2-row">'+PL.map(function(q){return '<button class="h2-chip" data-act="h2h" data-s="'+slot+'" data-v="'+q+'" aria-pressed="'+(S.h2[slot]===q)+'">'+avatar(q,28)+'<span>'+esc(q)+'</span></button>'}).join('')+'</div>';
