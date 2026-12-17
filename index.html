@@ -463,10 +463,10 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
   .fx-ov .lr.fat.go .lose .nm{color:var(--loss);text-decoration:line-through;text-decoration-thickness:2px}
   .fx-ov .lr.fat.go .lose.a .av{animation:fallA 1.1s .4s cubic-bezier(.4,0,.7,1) forwards}
   .fx-ov .lr.fat.go .lose.b .av{animation:fallB 1.1s .4s cubic-bezier(.4,0,.7,1) forwards}
-  .fx-ov .lr.rip.go .lose.a .av{animation:ripA 1.2s .4s ease-in forwards}
-  .fx-ov .lr.rip.go .lose.b .av{animation:ripB 1.2s .4s ease-in forwards}
-  .fx-ov .lr.rip.go .rip-s{animation:soil .7s 1.45s ease-out forwards}
-  .fx-ov .lr.rip.go .rip-t{animation:stone .6s 1.95s cubic-bezier(.3,1.7,.5,1) forwards}
+  .fx-ov .lr.rip.go .lose.a .av{animation:fallA 1.1s .4s cubic-bezier(.4,0,.7,1) forwards,ripA 1s 2.5s ease-in forwards}
+  .fx-ov .lr.rip.go .lose.b .av{animation:fallB 1.1s .4s cubic-bezier(.4,0,.7,1) forwards,ripB 1s 2.5s ease-in forwards}
+  .fx-ov .lr.rip.go .rip-s{animation:soil .8s 3.4s ease-out forwards}
+  .fx-ov .lr.rip.go .rip-t{animation:stone .6s 4.1s cubic-bezier(.3,1.7,.5,1) forwards}
 }
 @keyframes fatShake{0%,100%{transform:none}8%{transform:scale(1.1) translate(-12px,3px) rotate(-1.2deg)}18%{transform:scale(1.1) translate(12px,-3px) rotate(1.2deg)}28%{transform:scale(1.09) translate(-10px,-2px) rotate(-1deg)}38%{transform:scale(1.09) translate(10px,3px) rotate(1deg)}50%{transform:scale(1.08) translate(-6px,1px) rotate(-.6deg)}62%{transform:scale(1.08) translate(6px,-1px) rotate(.6deg)}76%{transform:scale(1.075) translate(-3px,0) rotate(-.3deg)}}
 @keyframes flash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
@@ -474,8 +474,8 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 @keyframes fatStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(6)}9%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1.9)}14%{transform:translate(-50%,-50%) rotate(-7deg) scale(2.35)}20%{transform:translate(-50%,-50%) rotate(-7deg) scale(2.1)}74%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(2.1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2.2)}}
 @keyframes fallA{30%{transform:translate(-4px,-22px) rotate(-20deg)}to{filter:grayscale(1) brightness(.55);transform:translate(-14px,14px) rotate(-78deg)}}
 @keyframes fallB{30%{transform:translate(4px,-22px) rotate(20deg)}to{filter:grayscale(1) brightness(.55);transform:translate(14px,14px) rotate(78deg)}}
-@keyframes ripA{30%{transform:translate(-4px,-22px) rotate(-20deg);filter:grayscale(1) brightness(.5)}to{filter:grayscale(1) brightness(.06);transform:translate(0,6px) rotate(-90deg)}}
-@keyframes ripB{30%{transform:translate(4px,-22px) rotate(20deg);filter:grayscale(1) brightness(.5)}to{filter:grayscale(1) brightness(.06);transform:translate(0,6px) rotate(90deg)}}
+@keyframes ripA{from{filter:grayscale(1) brightness(.55);transform:translate(-14px,14px) rotate(-78deg)}to{filter:grayscale(1) brightness(.06);transform:translate(0,6px) rotate(-90deg)}}
+@keyframes ripB{from{filter:grayscale(1) brightness(.55);transform:translate(14px,14px) rotate(78deg)}to{filter:grayscale(1) brightness(.06);transform:translate(0,6px) rotate(90deg)}}
 @keyframes soil{to{transform:scaleY(1)}}
 @keyframes stone{60%{opacity:1;transform:translate(-50%,-8px) scale(1.8)}to{opacity:1;transform:translate(-50%,-2px) scale(1.5)}}
 /* full-screen stage for FATALITY / R.I.P. */
@@ -1650,8 +1650,9 @@ function shareMF(mode,sn,n,action){
     ov.classList.add('on');
     box.style.transform='translate(-50%,-50%) scale('+S+')';
     t2=setTimeout(function(){cl.classList.add('go')},520);
-    t3=setTimeout(function(){if(ov)ov.classList.remove('on')},4200);
-    t4=setTimeout(function(){kill()},4600);
+    var rip=c.classList.contains('rip');
+    t3=setTimeout(function(){if(ov)ov.classList.remove('on')},rip?6300:4200);
+    t4=setTimeout(function(){kill()},rip?6700:4600);
   }
   document.addEventListener('mouseover',function(e){
     var c=e.target.closest&&e.target.closest('.lr-list .lr.fat');
