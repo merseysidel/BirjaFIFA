@@ -1704,10 +1704,10 @@ function shareMF(mode,sn,n,action){
     ov.classList.add('hit');
   }
   /* 5+ goals: things rain from the top instead of blood */
-  var TOY='<svg viewBox="0 0 30 84" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="2" width="12" height="56" rx="6" fill="currentColor"/><path d="M3 70 Q3 56 9 56 H21 Q27 56 27 70 V76 Q27 82 21 82 H9 Q3 82 3 76Z" fill="currentColor"/><rect x="12" y="8" width="3" height="40" rx="1.5" fill="#fff" opacity=".35"/></svg>';
+  var TOY='<svg viewBox="0 0 40 100" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="85" r="12" fill="currentColor"/><circle cx="28" cy="85" r="12" fill="currentColor"/><path d="M11 20 V80 H29 V20Z" fill="currentColor"/><path d="M9 24 Q8 1 20 1 Q32 1 31 24 Z" fill="currentColor"/><rect x="7" y="21" width="26" height="6" rx="3" fill="#000" opacity=".18"/><path d="M16 34 Q14 50 17 66 M24 38 Q27 52 23 70" fill="none" stroke="#000" stroke-width="1.6" opacity=".22" stroke-linecap="round"/><path d="M20 6 V12" stroke="#000" stroke-width="1.6" opacity=".3" stroke-linecap="round"/><rect x="13" y="30" width="3" height="40" rx="1.5" fill="#fff" opacity=".3"/><circle cx="8" cy="80" r="3" fill="#fff" opacity=".25"/></svg>';
   function rain(ov,box){
-    var vh=innerHeight,cols=['#e84d8a','#a855f7','#38bdf8','#f472b6','#c026d3'],i;
-    for(i=0;i<22;i++){var w=34+Math.random()*34,x=Math.random()*96,du=2.4+Math.random()*2.2,de=Math.random()*3,rot=(Math.random()*160-80);
+    var vh=innerHeight,cols=['#f1b99a','#d99a7a','#fbd0b8','#8d5a3d','#e84d8a','#a855f7','#f1b99a','#c026d3'],i;
+    for(i=0;i<30;i++){var w=(Math.random()<.2?90+Math.random()*50:46+Math.random()*40),x=Math.random()*96,du=2.4+Math.random()*2.2,de=Math.random()*3,rot=(Math.random()*160-80);
       var d=el('i','fx-toy','left:'+x+'%;width:'+w+'px;color:'+cols[i%cols.length]);d.innerHTML=TOY;
       d.animate([{transform:'translateY(-160px) rotate('+rot+'deg)'},{transform:'translateY('+(vh+200)+'px) rotate('+(rot+(Math.random()<.5?-1:1)*(120+Math.random()*240))+'deg)'}],{duration:du*1000,delay:de*1000,easing:'cubic-bezier(.5,0,.9,.6)',fill:'both'});
       ov.insertBefore(d,box)}
