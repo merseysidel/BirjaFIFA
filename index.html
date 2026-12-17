@@ -391,6 +391,13 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .cc .pc-name{font-size:25px}.cc .pc-rate b{font-size:35px}.cc .pc-photo .mono{font-size:96px}
 .cc .pc-stats b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc .empty-c .pc-name,.cc .empty-c .pc-stats b{color:var(--muted)}
+.draw{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:22px;color:var(--fg)}
+.draw h3{margin:0 0 12px;font-family:var(--f-display);font-weight:600;font-size:25px;letter-spacing:.03em}
+.draw-t{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.draw-t li{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:baseline;font-size:15px}
+.draw-t b{font-weight:700}.draw-t span{color:var(--muted)}
+.draw p{margin:0;font-size:15px;line-height:1.5}.draw p b{font-weight:700}
+@media (max-width:480px){.draw{padding:14px}.draw-t li{grid-template-columns:1fr;gap:2px}}
 .rules-foot{border-top:1px solid var(--line-soft);padding-top:18px;color:var(--muted);font-size:12px;line-height:1.6}
 .rules-foot h3{margin:0 0 8px;font-family:var(--f-display);font-weight:600;font-size:25px;color:var(--fg);letter-spacing:.03em}
 .rules-foot ul{margin:0 0 10px;padding-left:18px}.rules-foot li{margin:2px 0}.rules-foot b{color:var(--fg);font-weight:600}.rules-foot p{margin:0}
@@ -1332,6 +1339,7 @@ var CHAMPS=[{
   size:{A:6,B:6},                 /* group sizes while the players are not drawn yet */
   players:{A:[],B:[]},            /* e.g. {n:'Shota',t:'Barcelona'}, in group order 1..n */
   results:{},                     /* group matches, e.g. 'A-1-6':{sa:2,sb:1} (numbers are group positions) */
+  tiers:[['Mirian Rukhadze','Shota Tsuleiskiri','David Sarishvili','Amiran Shengelia'],['Nikoloz Meskhi','Giorgi Shekiladze','Levan Metreveli','Levan Gaprindashvili'],['Mindia Chincharauli','Giorgi Chaduneli','Davit Iamanidze','Player 12']],
   playoff:{}                      /* e.g. QF1:{l1:[1,0],l2:[2,2]}, with optional dec:[1,0,'a'] ; F:{m:[2,1,null]} (scores are side a : side b) */
 }];
 function cInfo(){return CHAMPS.filter(function(c){return c.id===S.champ})[0]||CHAMPS[0]}
@@ -1435,6 +1443,11 @@ function cRules(c){
   return '<footer class="rules-foot"><h3>წესები · '+esc(c.name)+' 27</h3><ul>'+rules.map(function(r){return '<li>'+(r[0]?'<b>'+r[0]+':</b> ':'')+r[1]+'</li>'}).join('')+'</ul>'+
     '<p><b>ჯგუფის მატჩების რიგი (6 კაციანი ჯგუფი, ციფრები ჯგუფში ადგილებია):</b> '+SCHED6.map(function(m){return m[0]+'–'+m[1]}).join(' · ')+'</p></footer>';
 }
+function cDraw(c){
+  if(!c.tiers||!c.tiers.length)return '';
+  return '<section class="draw"><h3>კალათები მოთამაშის დონეების მიხედვით</h3><ul class="draw-t">'+c.tiers.map(function(t,i){return '<li><b>Tier '+(i+1)+'</b><span>'+t.map(esc).join(' · ')+'</span></li>'}).join('')+'</ul>'+
+    '<p><b>კენჭისყრა:</b> თითოეული კალათიდან უნდა ამოვიღოთ 2-2 მოთამაშე, რომლებიც განაწილდებიან A და B ჯგუფებში.</p></section>';
+}
 function cGroups(c){return '<div class="gcols">'+cGroup(c,'A')+cGroup(c,'B')+'</div>'}
 function cPlayoff(c){
   var ids=function(a){return a.map(function(i){return tieCard(c,i)}).join('')};
@@ -1446,7 +1459,7 @@ function viewChamps(){
   var c=cInfo();
   return '<nav class="views sub" aria-label="ჩემპიონატები">'+CHAMPS.map(function(x){return '<button data-act="champ" data-v="'+x.id+'"'+(x.id===c.id?' aria-current="true"':'')+'>'+esc(x.name)+'</button>'}).join('')+'</nav>'+
     '<div class="sec-h" style="margin-bottom:-14px"><div><h2>'+esc(c.name)+' 27</h2></div></div>'+
-    cGroups(c)+cPlayoff(c)+cRules(c);
+    cDraw(c)+cGroups(c)+cPlayoff(c)+cRules(c);
 }
 function renderTop(){
   $('#tools').innerHTML=canEditUI()?'<button class="btn'+(S.editing?' on':'')+'" data-act="edit-toggle" aria-pressed="'+S.editing+'">'+(S.editing?'რედაქტირება ჩართულია':'რედაქტირება')+'</button>':'';
