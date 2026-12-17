@@ -441,7 +441,8 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .lr.mf:hover .no .mfi{color:var(--accent)}
 .dlg.mf{width:min(620px,100%);cursor:default}
 .mf-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.mf-hb{display:flex;gap:8px;flex:none}.mf-h h3{margin:0}.mf-h p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.mf-hb{display:flex;gap:8px;flex:none}
+@media (max-width:480px){.mf-h{flex-wrap:wrap}.mf-hb{order:3;width:100%}.mf-hb .btn{flex:1;justify-content:center}}.mf-h h3{margin:0}.mf-h p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .dlg.mf .lr{margin-bottom:14px}
 .mf-bar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--line);margin:-4px 16px 10px}
 .mf-bar i{display:block;background:var(--fg);opacity:.85}
@@ -1117,6 +1118,9 @@ function latestList(mode){
   }).join('');
   return '<div class="hm-col"><div class="sec-h"><div><h2>'+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'</h2><p>EA FC 27 · Last '+last.length+' Matches</p></div><button class="btn sm" data-act="goall" data-m="'+mode+'">All Matches</button></div><div class="lr-list">'+(rows||emptyBox('ჯერ არ არის მატჩი.'))+'</div></div>';
 }
+function isTouch(){try{return window.matchMedia('(pointer:coarse)').matches}catch(e){return false}}
+function canClip(){return !isTouch()&&!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem)}
+function canNativeShare(){return isTouch()&&!!navigator.share&&!!navigator.canShare}
 function openMF(mode,sn,n){
   var m=rawMatch(mode,sn,n);if(!hasMF(m))return;
   var x=normMatch(mode,Object.assign({_s:sn},m));
@@ -1124,7 +1128,7 @@ function openMF(mode,sn,n){
   var tot=(m.pa+m.pb)||1,pa=Math.round(m.pa/tot*100);
   var has=function(a,b){return a!=null||b!=null};
   var rows=row('Possession',m.pa,m.pb,'%')+'<div class="mf-bar"><i style="width:'+pa+'%"></i></div>'+(has(m.xga,m.xgb)?row('xG',m.xga,m.xgb):'')+(has(m.sha,m.shb)?row('Shots',m.sha,m.shb):'')+row('Shots on target',m.sota,m.sotb)+(has(m.pca,m.pcb)?row('Pass accuracy',m.pca,m.pcb,'%'):'')+row('Yellow cards',m.ya,m.yb)+row('Red cards',m.ra,m.rb);
-  $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg mf" role="dialog" aria-modal="true" aria-label="Match Facts"><div class="mf-h"><div><h3>Match Facts</h3><p>EA FC '+sn+' · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+' · #'+n+'</p></div><div class="mf-hb"><button class="btn sm" data-act="mfshare" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Download</button><button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+
+  $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg mf" role="dialog" aria-modal="true" aria-label="Match Facts"><div class="mf-h"><div><h3>Match Facts</h3><p>EA FC '+sn+' · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+' · #'+n+'</p></div><div class="mf-hb"><button class="btn sm" data-act="mfshare" data-do="download" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Download</button>'+(canClip()?'<button class="btn sm" data-act="mfshare" data-do="copy" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Messenger</button>':'')+(canNativeShare()?'<button class="btn sm" data-act="mfshare" data-do="share" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Share</button>':'')+'<button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+
     lrHtml(x,mode,'','')+'<div class="h2-stats">'+rows+'</div></div></div>';
 }
 function viewLatest(){return '<div class="hero-img"><img src="img/fc27-banner.jpg" alt="EA SPORTS FC 27"></div><div class="hm">'+latestList('singles')+latestList('doubles')+'</div>'}
@@ -1513,7 +1517,7 @@ function uploadPhoto(p,file){
 }
 
 
-function shareMF(mode,sn,n){
+function shareMF(mode,sn,n,action){
   var m=rawMatch(mode,sn,n);if(!hasMF(m))return;
   var x=normMatch(mode,Object.assign({_s:sn},m)),w=winnerSide(x),dy=mode==='singles'?0:50;
   var W=1080,H=1350,BG='#0A1012',CARD='#10181B',LINE='#2B3B43',FG='#E8EEEC',ACC='#115da2',WIN='#00a233';
@@ -1573,8 +1577,19 @@ function shareMF(mode,sn,n){
     cv.toBlob(function(bl){
       if(!bl){toast('Could not create the image');return}
       var fname='birja-fifa-'+sn+'-'+mode+'-'+n+'.png';
-      var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
-      toast('Image saved');
+      function dl(){var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Image saved')}
+      if(action==='copy'){
+        try{
+          navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(function(){
+            toast('Image copied · paste it in Messenger (Ctrl+V)');
+            var a=document.createElement('a');a.href='https://www.messenger.com/';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+          }).catch(function(){dl()});
+        }catch(err){dl()}
+      }else if(action==='share'){
+        var file=null;try{file=new File([bl],fname,{type:'image/png'})}catch(err){}
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Birja FIFA 24/7 · Match #'+n}).catch(function(err){if(err&&err.name!=='AbortError')dl()})}
+        else dl();
+      }else dl();
     },'image/png');
   });
 }
@@ -1589,7 +1604,7 @@ document.addEventListener('click',function(e){
   if(act==='season'){S.season=el.dataset.v;S.arch=el.dataset.v;persist();render()}
   else if(act==='mf'){openMF(el.dataset.m,el.dataset.s,Number(el.dataset.n))}
   else if(act==='mfclose'){closeEditor()}
-  else if(act==='mfshare'){shareMF(el.dataset.m,el.dataset.s,Number(el.dataset.n))}
+  else if(act==='mfshare'){shareMF(el.dataset.m,el.dataset.s,Number(el.dataset.n),el.dataset.do)}
   else if(act==='goall'){S.cp=null;S.view='fc27';S.sub='table';S.mode=el.dataset.m;S.season='27';try{if(location.hash)history.pushState(null,'',location.pathname+location.search)}catch(err){}persist();render();window.scrollTo(0,0)}
   else if(act==='gochamp'){S.cp=null;S.view='champ';S.champ=el.dataset.v;S.season='27';try{history.pushState(null,'','#championships')}catch(err){}persist();render();window.scrollTo(0,0)}
   else if(act==='champ'){S.champ=el.dataset.v;render()}
