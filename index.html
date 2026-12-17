@@ -1347,7 +1347,7 @@ function viewChamps(){
 }
 function renderTop(){
   $('#tools').innerHTML=canEditUI()?'<button class="btn'+(S.editing?' on':'')+'" data-act="edit-toggle" aria-pressed="'+S.editing+'">'+(S.editing?'რედაქტირება ჩართულია':'რედაქტირება')+'</button>':'';
-  var V=[['home','მთავარი'],['fc27','FC 27'],['champ','Championships'],['players','Players'],['hof','Hall of Fame'],['archive','Archive']];
+  var V=[['home','Main Page'],['fc27','FC 27'],['champ','Championships'],['players','Players'],['hof','Hall of Fame'],['archive','Archive']];
   $('#views').innerHTML=V.map(function(v){return '<button data-act="view" data-v="'+v[0]+'"'+(S.view===v[0]?' aria-current="true"':'')+'>'+v[1]+'</button>'}).join('');
 }
 function countLine(){return getMatches('singles').length+' Singles · '+getMatches('doubles').length+' Doubles მატჩი'}
