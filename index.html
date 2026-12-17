@@ -19,8 +19,8 @@
   --bg:#0a1012;
   --surface:#10181b;
   --surface-2:#10181B;
-  --line:#115da2; --line-quiet:#2b3b43;
-  --line-soft:#115da2;
+  --line:#2B3B43; --line-quiet:#2B3B43;
+  --line-soft:#2B3B43;
   --fg:#E8EEEC;
   --muted:#E8EEEC;
   --accent:#115da2;
@@ -69,8 +69,8 @@ button{cursor:pointer}
 .numeral{font-family:var(--f-display);font-weight:700;line-height:.82;font-size:clamp(76px,17vw,150px);letter-spacing:-.01em;display:flex;align-items:flex-start;gap:8px}
 .numeral small{font-size:.26em;letter-spacing:.06em;color:var(--accent);margin-top:.28em;font-weight:600}
 .hero-sub{margin:10px 0 0;color:var(--muted);font-size:15px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
-.seg button{background:none;border:0;padding:9px 16px;font-family:var(--f-display);font-weight:600;font-size:25px;letter-spacing:.03em;color:var(--muted);border-right:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{background:none;border:0;padding:9px 16px;font-family:var(--f-display);font-weight:600;font-size:25px;letter-spacing:.03em;color:var(--muted);border-right:1px solid var(--accent)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .seg.small button{font-size:15px;padding:6px 12px;font-family:var(--f-body);font-weight:500;letter-spacing:0}
@@ -291,7 +291,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .tip.l>.tb{left:0;transform:none}
 .tip.r>.tb{left:auto;right:0;transform:none}
 .tbl th .tip>.tb{bottom:auto;top:calc(100% + 8px)}
-.tbl th .tip{border-bottom:1px dotted var(--line)}
+.tbl th .tip{border-bottom:1px dotted var(--accent)}
 .radar{position:relative;width:100%;max-width:430px;margin:0 auto}
 .radar svg{display:block;width:100%;height:auto}
 .rl{position:absolute;display:flex;flex-direction:column;line-height:1.15;font-size:12px;color:var(--muted);white-space:nowrap}
