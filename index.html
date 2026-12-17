@@ -412,6 +412,11 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .rules-foot{border-top:1px solid var(--line-soft);padding-top:18px;color:var(--muted);font-size:13px;line-height:1.6}
 .rules-foot h3{margin:0 0 8px;font-family:var(--f-display);font-weight:600;font-size:18px;color:var(--fg);letter-spacing:.03em}
 .rules-foot ul{margin:0 0 10px;padding-left:18px}.rules-foot li{margin:2px 0}.rules-foot b{color:var(--fg);font-weight:600}.rules-foot p{margin:0}
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 20px;align-items:start}
+.gcols .cards.cc{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gcols .cc .pc-name{font-size:19px}.gcols .cc .pc-rate b{font-size:28px}.gcols .cc .pc-photo .mono{font-size:70px}.gcols .cc .pc-stats span{padding:7px 9px;font-size:11px}.gcols .cc .pc-stats b{font-size:13px}
+.gtab .tbl th,.gtab .tbl td{padding:9px 6px;font-size:13px}.gtab .tbl .who{gap:8px;font-size:13px}
+@media (max-width:900px){.gcols{grid-template-columns:minmax(0,1fr)}.gcols .cards.cc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 </style>
 </head>
 <body>
@@ -1221,9 +1226,11 @@ function cGroup(c,g){
       return '<tr><td class="rank">'+(i+1)+'</td><td class="l'+(r&&r.sa>r.sb?' wn':'')+'">'+esc(gName(c,g,m[0]))+'</td><td>'+(r?'<b>'+r.sa+' : '+r.sb+'</b>':'<span class="dim">–</span>')+'</td><td class="l'+(r&&r.sb>r.sa?' wn':'')+'">'+esc(gName(c,g,m[1]))+'</td></tr>';
     }).join('')+'</tbody></table></div>';
   var byPos=rows.slice().sort(function(a,b){return a.pos-b.pos});
-  return '<div><div class="sec-h"><div><h2>ჯგუფი '+g+'</h2><p>'+played+' / '+fx.length+' მატჩი · პირველი 4 გადის 1/4-ში</p></div></div>'+
-    '<div class="cards cc" style="margin-bottom:16px">'+byPos.map(function(r){return cCard(c,g,r)}).join('')+'</div>'+tbl+
-    '<div class="sec-h" style="margin-top:22px"><div><h2>მატჩები · ჯგუფი '+g+'</h2></div></div>'+list+'</div>';
+  return {
+    cards:'<div><div class="sec-h"><div><h2>ჯგუფი '+g+'</h2><p>'+byPos.length+' მოთამაშე</p></div></div><div class="cards cc">'+byPos.map(function(r){return cCard(c,g,r)}).join('')+'</div></div>',
+    table:'<div class="gtab"><div class="sec-h"><div><h2>ჯგუფი '+g+'</h2><p>'+played+' / '+fx.length+' მატჩი · პირველი 4 გადის 1/4-ში</p></div></div>'+tbl+
+      '<div class="sec-h" style="margin-top:22px"><div><h2>მატჩები · ჯგუფი '+g+'</h2></div></div>'+list+'</div>'
+  };
 }
 function pEnt(c,code){
   var m=/^([1-4])([AB])$/.exec(code);
@@ -1277,7 +1284,7 @@ function cRules(c){
   return '<footer class="rules-foot"><h3>წესები · '+esc(c.name)+'</h3><ul>'+rules.map(function(r){return '<li><b>'+r[0]+'.</b> '+r[1]+'</li>'}).join('')+'</ul>'+
     '<p><b>ჯგუფის მატჩების რიგი (6 კაციანი ჯგუფი, ციფრები ჯგუფში ადგილებია).</b> '+SCHED6.map(function(m){return m[0]+'–'+m[1]}).join(' · ')+'</p></footer>';
 }
-function cGroups(c){return '<div class="stack">'+cGroup(c,'A')+cGroup(c,'B')+'</div>'}
+function cGroups(c){var A=cGroup(c,'A'),B=cGroup(c,'B');return '<div class="stack"><div class="gcols">'+A.cards+B.cards+'</div><div class="gcols">'+A.table+B.table+'</div></div>'}
 function cPlayoff(c){
   var ids=function(a){return a.map(function(i){return tieCard(c,i)}).join('')};
   return '<div class="stack"><div><div class="sec-h"><div><h2>1/4 ფინალი</h2><p>საპასუხო მატჩს შინ თამაშობს მაღალი ადგილის მქონე</p></div></div><div class="ties">'+ids(['QF1','QF2','QF3','QF4'])+'</div></div>'+
@@ -1286,9 +1293,8 @@ function cPlayoff(c){
 }
 function viewChamps(){
   var c=cInfo();
-  return '<div class="sec-h"><div><h2>Championships</h2></div></div>'+
-    '<nav class="views sub" aria-label="ჩემპიონატები">'+CHAMPS.map(function(x){return '<button data-act="champ" data-v="'+x.id+'"'+(x.id===c.id?' aria-current="true"':'')+'>'+esc(x.name)+'</button>'}).join('')+'</nav>'+
-    '<div class="sec-h" style="margin-bottom:-14px"><div><h2>'+esc(c.name)+'</h2><p>'+esc(c.sub)+'</p></div></div>'+
+  return '<nav class="views sub" aria-label="ჩემპიონატები">'+CHAMPS.map(function(x){return '<button data-act="champ" data-v="'+x.id+'"'+(x.id===c.id?' aria-current="true"':'')+'>'+esc(x.name)+'</button>'}).join('')+'</nav>'+
+    '<div class="sec-h" style="margin-bottom:-14px"><div><h2>'+esc(c.name)+' 27</h2></div></div>'+
     cGroups(c)+cPlayoff(c)+cRules(c);
 }
 function renderTop(){
