@@ -905,6 +905,8 @@ function viewDream(){
 
 /* ---------- player card: bio + traits ---------- */
 var TIPS_T={
+  fin:'Finishing: რამდენად კარგად იყენებს მოთამაშე მომენტებს. გატანილი გოლები შედარებულია xG-სთან (მოსალოდნელი გოლები). თუ გოლები xG-ს უდრის ან აღემატება, ქულა 100-ია. თუ ნაკლებია, ქულა პროპორციულად მცირდება (მაგ. 4.2 xG-დან 3 გოლი = 71). ითვლება მხოლოდ იმ მატჩებით, სადაც xG ჩაწერილია.',
+  finD:'Finishing: რამდენად კარგად იყენებს წყვილი მომენტებს. გატანილი გოლები შედარებულია xG-სთან (მოსალოდნელი გოლები). თუ გოლები xG-ს უდრის ან აღემატება, ქულა 100-ია. თუ ნაკლებია, ქულა პროპორციულად მცირდება (მაგ. 4.2 xG-დან 3 გოლი = 71). ითვლება მხოლოდ იმ მატჩებით, სადაც xG ჩაწერილია.',
   att:'Attack: რამდენ გოლს ატანს მოთამაშე საშუალოდ ერთ მატჩში. 0 გოლი = 0, 4 და მეტი გოლი = 100, ქულა გოლების რაოდენობის პროპორციულად იზრდება. ითვლება ძირითადი დროის გოლებით.',
   attD:'Attack: რამდენ გოლს ატანს წყვილი საშუალოდ ერთ მატჩში. 0 გოლი = 0, 4 და მეტი გოლი = 100, ქულა გოლების რაოდენობის პროპორციულად იზრდება. ითვლება ძირითადი დროის გოლებით.',
   def:'Defence: რამდენად კარგად იცავს მოთამაშე თავის კარს. ყოველ მატჩს გაშვებული გოლების მიხედვით ქულა ეძლევა: 0 გაშვებული = 100, 1 = 75, 2 = 50, 3 = 15, 4 და მეტი = 0. საბოლოო ქულა ყველა მატჩის საშუალოა. ითვლება ძირითადი დროის გოლებით.',
@@ -924,7 +926,8 @@ var TRAITS_S=[
   {k:'dom',n:'Killer Instinct',tip:TIPS_T.dom},
   {k:'nrv',n:'Clutch',tip:TIPS_T.nrv},
   {k:'dis',n:'Discipline',tip:TIPS_T.dis},
-  {k:'eff',n:'Dominance',tip:TIPS_T.eff}
+  {k:'eff',n:'Dominance',tip:TIPS_T.eff},
+  {k:'fin',n:'Finishing',tip:TIPS_T.fin}
 ];
 var TRAITS_D=[
   {k:'att',n:'Attack',tip:TIPS_T.attD},
@@ -932,6 +935,7 @@ var TRAITS_D=[
   {k:'dis',n:'Discipline',tip:TIPS_T.disD},
   {k:'team',n:'Chemistry',tip:TIPS_T.team},
   {k:'eff',n:'Dominance',tip:TIPS_T.effD},
+  {k:'fin',n:'Finishing',tip:TIPS_T.finD},
   {k:'adp',n:'Adaptability',tip:TIPS_T.adp}
 ];
 function traitsOf(mode){return mode==='doubles'?TRAITS_D:TRAITS_S}
@@ -964,6 +968,10 @@ function modeRaw(p,mode){
   var KT=function(mg){return mg<=1?0:mg===2?0.75:mg<=5?1:1.5};
   res.dom=wins.length?wins.reduce(function(a,x){return a+KT(x.gf-x.ga)},0)/wins.length:null;res.bigW=bigW;res.winN=wins.length;
   res.nrv=tight.length?tight.reduce(function(a,x){return a+(x.r==='W'?(x.gf===x.ga?1:0.75):(x.gf===x.ga?0.15:0))},0)/tight.length:null;res.penW=tight.filter(function(x){return x.r==='W'&&x.gf===x.ga}).length;res.closeW=tightW;res.closeN=tight.length;
+  /* finishing: goals vs xG, only matches with xG data; goals >= xG = 100 */
+  var xm=E.filter(function(x){var v=x.m['xg'+x.side];return v!=null&&v!==''});
+  var xgS=0,xgG=0;xm.forEach(function(x){xgS+=+x.m['xg'+x.side];xgG+=x.gf});
+  res.fin=xm.length&&xgS>0?xgG/xgS:null;res.finG=xgG;res.finX=xgS;res.finN=xm.length;
   res.team=n?wins.length/n:null;
   /* discipline: yellow=1, red=3, only matches with card data */
   var cm=E.filter(function(x){return x.m['y'+x.side]!=null||x.m['r'+x.side]!=null});
@@ -1008,6 +1016,7 @@ function traitText(k,r){
   if(k==='dom')return Math.min(100,Math.round(v*100))+' ('+r.winN+' wins)';
   if(k==='dis')return Math.round(v*100)+' ('+r.Y+' Y, '+r.R+' R)';
   if(k==='eff')return Math.round(v*100)+' ('+r.sotAvg.toFixed(1)+' SOT · '+Math.round(r.D*100)+'% poss)';
+  if(k==='fin')return Math.round(Math.min(1,v)*100)+' ('+r.finG+' goals / '+r.finX.toFixed(1)+' xG)';
   if(k==='adp')return Math.round(v*100)+' (gap '+Math.round(r.gap*100)+' pts)';
   return Math.round(v*100)+'%';
 }
