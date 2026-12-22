@@ -611,7 +611,6 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var S={h2s:['27'],cmp:['Mirian','David'],cm:'singles',h2:['Mirian','Shota'],arch:'26',season:'27',view:'home',sub:'table',champ:'welcoming',cp:null,mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
 try{
   var sv=JSON.parse(localStorage.getItem('eafc-league')||'{}');
-  if(['home','fc27','players','h2h','hof'].indexOf(sv.view)>-1)S.view=sv.view;
   if(['table','h2h'].indexOf(sv.sub)>-1)S.sub=sv.sub;
   if(['25','26'].indexOf(sv.arch)>-1)S.arch=sv.arch;
   if([5,10,15].indexOf(sv.formN)>-1)S.formN=sv.formN;
