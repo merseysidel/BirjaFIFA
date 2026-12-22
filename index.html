@@ -251,6 +251,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .lm-r .sc{font-family:var(--f-display);font-weight:700;font-size:25px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
 .h2-pick{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
 .h2-l{font-size:12px;color:var(--muted);margin-bottom:6px}
+.hof-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .h2-sn{font-family:var(--f-body);font-size:12px;font-weight:400;color:var(--muted);margin-right:4px}
 .h2-seas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}.h2-seas .h2-l{margin:0}
 .h2-row{display:flex;flex-wrap:wrap;gap:6px}
@@ -608,7 +609,7 @@ var DOCKEYS=['s25-singles','s25-doubles','s26-singles','s26-doubles','s27-single
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-var S={h2s:['27'],cmp:['Mirian','David'],cm:'singles',h2:['Mirian','Shota'],arch:'26',season:'27',view:'home',sub:'table',champ:'welcoming',cp:null,mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
+var S={hv:'fame',h2s:['27'],cmp:['Mirian','David'],cm:'singles',h2:['Mirian','Shota'],arch:'26',season:'27',view:'home',sub:'table',champ:'welcoming',cp:null,mode:'singles',editing:false,profile:null,formN:5,tm:'singles'};
 try{
   var sv=JSON.parse(localStorage.getItem('eafc-league')||'{}');
   if(['table','h2h'].indexOf(sv.sub)>-1)S.sub=sv.sub;
@@ -1422,7 +1423,9 @@ function hofCard(title,tip,entries,empty){
 function topN(arr,cmp,n){return arr.slice().sort(cmp).slice(0,n||3)}
 function viewHof(){
   var mode=S.mode,ms=allS(mode);
-  var h='<div class="sec-h"><div><h2>Hall of fame</h2><p>ითვლება ყველა სეზონი ერთად: EA FC 25 · 26 · 27 · რეკორდები '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div>'+segMode()+'</div>';
+  var shame=S.hv==='shame';
+  var hv='<div class="seg small" role="group" aria-label="Hall of Fame / Hall of Shame"><button data-act="hofv" data-v="fame" aria-pressed="'+(!shame)+'">Hall of Fame</button><button data-act="hofv" data-v="shame" aria-pressed="'+shame+'">Hall of Shame</button></div>';
+  var h='<div class="sec-h"><div><h2>'+(shame?'Hall of Shame':'Hall of Fame')+'</h2><p>ითვლება ყველა სეზონი ერთად: EA FC 25 · 26 · 27 · '+(shame?'ანტირეკორდები ':'რეკორდები ')+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+'-ში</p></div><div class="hof-ctl">'+hv+segMode()+'</div></div>';
   if(!ms.length)return h+emptyBox('ამ ფორმატში ჯერ არ არის მატჩი.');
   var sides=[];
   ms.forEach(function(x){['a','b'].forEach(function(sd){var o=sd==='a'?'b':'a';sides.push({x:x,me:x[sd],op:x[o],gf:x[sd].g,ga:x[o].g,win:winnerSide(x)===sd})})});
@@ -1485,11 +1488,22 @@ function viewHof(){
   var dl=Object.keys(dg).map(function(k){var o=dg[k];o.p=o.y*3+o.r*5+o.t;return o}).filter(function(o){return o.p>0});
   put(hofCard('Dirtiest player','წითელი ბარათი 5 ქულა, ყვითელი 3 ქულა, +1 ქულა მატჩში, სადაც მოწინააღმდეგეზე მეტი Tackles აქვს. ითვლება მხოლოდ Match Facts-იანი მატჩებიდან, Tackles კი მხოლოდ იქ, სადაც ჩაწერილია.',
     topN(dl,function(a,b){return (b.p-a.p)||(a.n-b.n)}).map(function(o){return {names:o.k.split(' & '),main:esc(o.k),ctx:o.y+' yellow · '+o.r+' red'+(o.t?' · '+o.t+' tackle bonus':'')+' · '+o.n+' მატჩი',val:o.p}}),'ჯერ არ არის ბარათების მონაცემი.'));
+  put(hofCard('Biggest Loser','ყველაზე დიდი სხვაობით წაგებული მატჩი ძირითად დროში.',
+    topN(sides.filter(function(sd){return sd.gf<sd.ga}),function(a,b){return ((b.ga-b.gf)-(a.ga-a.gf))||(b.ga-a.ga)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.gf+':'+sd.ga)}),'ჯერ არ არის წაგებული მატჩი.'));
+  put(hofCard('Praxadnoi Dvori','ერთ მატჩში ყველაზე მეტი გაშვებული გოლი.',
+    topN(sides,function(a,b){return (b.ga-a.ga)||((b.ga-b.gf)-(a.ga-a.gf))||byRecent(a,b)}).map(function(sd){return ent(sd,sd.ga)})));
+  var xl=sides.filter(function(sd){return sd.me.xg!=null&&sd.me.xg!==''});
+  put(hofCard('Haramball','ერთ მატჩში ერთი მხარის ყველაზე დაბალი xG (მოსალოდნელი გოლები). ითვლება მხოლოდ იმ მატჩებიდან, სადაც xG ჩაწერილია.',
+    topN(xl,function(a,b){return (+a.me.xg-+b.me.xg)||byRecent(a,b)}).map(function(sd){return ent(sd,(+sd.me.xg).toFixed(1))}),'xG ჯერ არ არის ჩაწერილი: დაემატება ახალი მატჩებიდან.'));
+  put(hofCard("Simeone's Left Ball",'ერთ მატჩში ყველაზე ცოტა კარში დარტყმა (მხოლოდ იმ მატჩებიდან, სადაც Match Facts არის).',
+    topN(sot,function(a,b){return (a.me.sot-b.me.sot)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.me.sot)}),'ჯერ არ არის Match Facts.'));
   var title=function(h){var m=/<span class="tip l"[^>]*>([^<]*)</.exec(h);return m?m[1]:''};
   var by={};cards.forEach(function(c){by[title(c)]=c});
   function grp(name,list){return '<div class="sec-h hof-g"><div><h2>'+name+'</h2></div></div><div class="hof">'+list.map(function(t){return by[t]||''}).join('')+'</div>'}
-  return h+grp('Result Oriented Stats',['Biggest win','Highest-scoring match','Most clean sheets','Longest win streak','Longest losing streak','Giant killer','Penalty shootout wins'])+
-    grp('Match Simulation Oriented Stats',['Highest xG in a match','Most shots on target in a match','Most possession in a match','Dirtiest player']);
+  if(shame)return h+grp('Result Oriented Stats',['Biggest Loser','Praxadnoi Dvori','Longest losing streak'])+
+    grp('Match Simulation Oriented Stats',['Haramball',"Simeone's Left Ball",'Dirtiest player']);
+  return h+grp('Result Oriented Stats',['Biggest win','Highest-scoring match','Most clean sheets','Longest win streak','Giant killer','Penalty shootout wins'])+
+    grp('Match Simulation Oriented Stats',['Highest xG in a match','Most shots on target in a match','Most possession in a match']);
 }
 
 /* ---------- chrome ---------- */
@@ -1989,6 +2003,7 @@ document.addEventListener('click',function(e){
   else if(act==='gochamp'){S.cp=null;S.view='champ';S.champ=el.dataset.v;S.season='27';navTo('champ');persist();render();window.scrollTo(0,0)}
   else if(act==='champ'){S.champ=el.dataset.v;render()}
   else if(act==='cprof'){S.cp={g:el.dataset.g,pos:+el.dataset.pos};render()}
+  else if(act==='hofv'){S.hv=el.dataset.v;render()}
   else if(act==='h2s'){var z=el.dataset.v,i=S.h2s.indexOf(z);if(i>-1){if(S.h2s.length>1)S.h2s.splice(i,1)}else S.h2s.push(z);S.h2s.sort();render()}
   else if(act==='view'){e.preventDefault();S.cp=null;S.view=el.dataset.v;S.season=S.view==='archive'?S.arch:'27';
     navTo(S.view);
