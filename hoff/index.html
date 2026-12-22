@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ka"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Birja FIFA 24/7</title>
+<style>html{background:#0A1012}</style>
+<script>
+/* Loads the main page (../index.html) under this URL, so every section has its own address. */
+fetch('../index.html').then(function(r){return r.text()}).then(function(t){
+  t=t.replace(/<head>/i,'<head><base href="../">');
+  document.open();document.write(t);document.close();
+}).catch(function(){location.replace('../')});
+</script></head><body></body></html>

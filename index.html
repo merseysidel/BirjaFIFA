@@ -616,7 +616,19 @@ try{
   if([5,10,15].indexOf(sv.formN)>-1)S.formN=sv.formN;
   if(['singles','doubles'].indexOf(sv.mode)>-1)S.mode=sv.mode;
 }catch(e){}
-if(location.hash==='#championships')S.view='champ';
+/* page URLs: / , /current, /players, /h2h, /hoff, /archive (each slug has a tiny stub folder that loads this page) */
+var ROUTES={home:'',fc27:'current',players:'players',h2h:'h2h',hof:'hoff',archive:'archive'};
+var BASE=(function(){var sg=location.pathname.split('/').filter(Boolean),l=sg[sg.length-1]||'';
+  if(l&&(/\.html?$/.test(l)||Object.keys(ROUTES).some(function(k){return ROUTES[k]===l})))sg.pop();
+  return '/'+(sg.length?sg.join('/')+'/':'')})();
+function routeView(){
+  if(location.hash==='#championships')return 'champ';
+  var sg=location.pathname.split('/').filter(Boolean),l=sg[sg.length-1]||'';
+  for(var k in ROUTES)if(ROUTES[k]&&ROUTES[k]===l)return k;
+  return 'home';
+}
+function navTo(v){try{history.pushState(null,'',v==='champ'?BASE+'#championships':BASE+(ROUTES[v]||''))}catch(e){}}
+S.view=routeView();if(S.view==='archive')S.season=S.arch;
 function persist(){try{localStorage.setItem('eafc-league',JSON.stringify({arch:S.arch,view:S.view==='archive'||S.view==='champ'?'home':S.view,sub:S.sub,mode:S.mode,formN:S.formN}))}catch(e){}}
 
 /* ---------- data layer ---------- */
@@ -1973,13 +1985,13 @@ document.addEventListener('click',function(e){
   else if(act==='mf'){openMF(el.dataset.m,el.dataset.s,Number(el.dataset.n))}
   else if(act==='mfclose'){closeEditor()}
   else if(act==='mfshare'){shareMF(el.dataset.m,el.dataset.s,Number(el.dataset.n),el.dataset.do)}
-  else if(act==='goall'){S.cp=null;S.view='fc27';S.sub='table';S.mode=el.dataset.m;S.season='27';try{if(location.hash)history.pushState(null,'',location.pathname+location.search)}catch(err){}persist();render();window.scrollTo(0,0)}
-  else if(act==='gochamp'){S.cp=null;S.view='champ';S.champ=el.dataset.v;S.season='27';try{history.pushState(null,'','#championships')}catch(err){}persist();render();window.scrollTo(0,0)}
+  else if(act==='goall'){S.cp=null;S.view='fc27';S.sub='table';S.mode=el.dataset.m;S.season='27';navTo('fc27');persist();render();window.scrollTo(0,0)}
+  else if(act==='gochamp'){S.cp=null;S.view='champ';S.champ=el.dataset.v;S.season='27';navTo('champ');persist();render();window.scrollTo(0,0)}
   else if(act==='champ'){S.champ=el.dataset.v;render()}
   else if(act==='cprof'){S.cp={g:el.dataset.g,pos:+el.dataset.pos};render()}
   else if(act==='h2s'){var z=el.dataset.v,i=S.h2s.indexOf(z);if(i>-1){if(S.h2s.length>1)S.h2s.splice(i,1)}else S.h2s.push(z);S.h2s.sort();render()}
   else if(act==='view'){e.preventDefault();S.cp=null;S.view=el.dataset.v;S.season=S.view==='archive'?S.arch:'27';
-    try{if(S.view==='champ'&&location.hash!=='#championships')history.pushState(null,'','#championships');else if(S.view!=='champ'&&location.hash)history.pushState(null,'',location.pathname+location.search)}catch(err){}
+    navTo(S.view);
     persist();render()}
   else if(act==='h2h'){var sl=+el.dataset.s,vv=el.dataset.v;if(S.h2[1-sl]===vv)S.h2[1-sl]=S.h2[sl];S.h2[sl]=vv;render()}
   else if(act==='lm'){var tr=$('#lm-'+el.dataset.t);if(tr)tr.scrollBy({left:(+el.dataset.d)*(tr.firstElementChild?tr.firstElementChild.getBoundingClientRect().width+10:280),behavior:'smooth'})}
@@ -2000,10 +2012,12 @@ document.addEventListener('click',function(e){
   else if(act==='edit-bio'){openBioEditor(el.dataset.p)}
   else if(act==='save-bio'){saveBio()}
 });
-window.addEventListener('hashchange',function(){
-  if(location.hash==='#championships'){S.view='champ'}else if(S.view==='champ'){S.view='home'}else return;
-  S.cp=null;S.season='27';render();
-});
+function syncRoute(){
+  var v=routeView();if(v===S.view)return;
+  S.view=v;S.cp=null;S.profile=null;S.season=v==='archive'?S.arch:'27';render();window.scrollTo(0,0);
+}
+window.addEventListener('popstate',syncRoute);
+window.addEventListener('hashchange',syncRoute);
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if($('#modal').innerHTML)closeEditor();else if(S.profile||S.cp){S.profile=null;S.cp=null;render()}}
   else if(e.key==='Enter'){var t=e.target;if(t&&t.matches&&t.matches('tr[data-act]')){S.profile=t.dataset.p;S.pt='ov';render()}}
