@@ -1350,7 +1350,7 @@ function viewHof(){
   var title=function(h){var m=/<span class="tip l"[^>]*>([^<]*)</.exec(h);return m?m[1]:''};
   var by={};cards.forEach(function(c){by[title(c)]=c});
   function grp(name,list){return '<div class="sec-h hof-g"><div><h2>'+name+'</h2></div></div><div class="hof">'+list.map(function(t){return by[t]||''}).join('')+'</div>'}
-  return h+grp('Result Oriented Stats',['Biggest win','Most goals in a match','Highest-scoring match','Most clean sheets','Longest win streak','Longest losing streak','Giant killer','Penalty shootout wins'])+
+  return h+grp('Result Oriented Stats',['Biggest win','Highest-scoring match','Most clean sheets','Longest win streak','Longest losing streak','Giant killer','Penalty shootout wins'])+
     grp('Match Simulation Oriented Stats',['Highest xG in a match','Most shots on target in a match','Most possession in a match','Dirtiest player']);
 }
 
