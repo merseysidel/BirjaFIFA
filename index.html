@@ -616,8 +616,8 @@ try{
   if([5,10,15].indexOf(sv.formN)>-1)S.formN=sv.formN;
   if(['singles','doubles'].indexOf(sv.mode)>-1)S.mode=sv.mode;
 }catch(e){}
-/* page URLs: / , /current, /players, /h2h, /hoff, /archive (each slug has a tiny stub folder that loads this page) */
-var ROUTES={home:'',fc27:'current',players:'players',h2h:'h2h',hof:'hoff',archive:'archive'};
+/* page URLs: / , /current, /champs, /players, /h2h, /hoff, /archive (each slug has a tiny stub folder that loads this page) */
+var ROUTES={home:'',fc27:'current',champ:'champs',players:'players',h2h:'h2h',hof:'hoff',archive:'archive'};
 var BASE=(function(){var sg=location.pathname.split('/').filter(Boolean),l=sg[sg.length-1]||'';
   if(l&&(/\.html?$/.test(l)||Object.keys(ROUTES).some(function(k){return ROUTES[k]===l})))sg.pop();
   return '/'+(sg.length?sg.join('/')+'/':'')})();
@@ -627,7 +627,7 @@ function routeView(){
   for(var k in ROUTES)if(ROUTES[k]&&ROUTES[k]===l)return k;
   return 'home';
 }
-function navTo(v){try{history.pushState(null,'',v==='champ'?BASE+'#championships':BASE+(ROUTES[v]||''))}catch(e){}}
+function navTo(v){try{history.pushState(null,'',BASE+(ROUTES[v]||''))}catch(e){}}
 S.view=routeView();if(S.view==='archive')S.season=S.arch;
 function persist(){try{localStorage.setItem('eafc-league',JSON.stringify({arch:S.arch,view:S.view==='archive'||S.view==='champ'?'home':S.view,sub:S.sub,mode:S.mode,formN:S.formN}))}catch(e){}}
 
