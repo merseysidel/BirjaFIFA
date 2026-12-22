@@ -1327,7 +1327,7 @@ function viewHof(){
     return topN(out,function(a,b){return (b.c-a.c)||(a.gp-b.gp)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k),ctx:r.gp+' მატჩიდან',val:r.c}});
   }
   put(hofCard('Most clean sheets','მატჩები, რომლებშიც მოწინააღმდეგემ გოლი ვერ გაიტანა.',counts(function(sd){return sd.ga===0})));
-  put(hofCard('Penalty shootout wins','პენალტების სერიაში მოგებული მატჩები.',counts(function(sd){return sd.gf===sd.ga&&sd.win}),'ჯერ არ არის პენალტებით მოგებული მატჩი.'));
+  put(hofCard('Penalty shootout wins','პენალტების სერიაში მოგებული მატჩები.',topN(Object.keys(per).map(function(k){var l=per[k],ps=l.filter(function(sd){return sd.gf===sd.ga}).length,w=l.filter(function(sd){return sd.gf===sd.ga&&sd.win}).length;return {k:k,gp:l.length,ps:ps,w:w}}).filter(function(r){return r.w>0}),function(x,y){return (y.w-x.w)||(x.ps-y.ps)||(x.gp-y.gp)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k),ctx:r.gp+' მატჩიდან '+r.ps+' პენალტების სერია / '+r.w+' მოგება',val:r.w}}),'ჯერ არ არის პენალტებით მოგებული მატჩი.'));
   var sot=sides.filter(function(sd){return sd.me.sot!=null});
   put(hofCard('Most shots on target in a match','ერთ მატჩში ყველაზე მეტი კარში დარტყმა (მხოლოდ იმ მატჩებიდან, სადაც Match Facts არის).',
     topN(sot,function(a,b){return (b.me.sot-a.me.sot)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.me.sot)}),'ჯერ არ არის Match Facts.'));
