@@ -787,14 +787,15 @@ function viewTable(){
 }
 function scopeLabel(){return S.season==='all'?'ორივე სეზონი ერთად':'EA FC '+S.season}
 /* Elo rating: Singles 1x1, EA FC 27 only */
+var ELO_G=[1,1,1.5,2,2.5,3,3.5,4,5];
 var ELO_COL={Mirian:'#E4263E',David:'#E8EEEC',Amiran:'#4aa3e0',Shota:'#00a233'};
 function eloCalc(){
   var ms=all27('singles').sort(function(a,b){return a.n-b.n}),R={},hist={},gp={},last={};
   PL.forEach(function(p){R[p]=1000;hist[p]=[{n:0,r:1000}];gp[p]=0;last[p]=0});
   ms.forEach(function(x){
     var A=x.a.names[0],B=x.b.names[0];if(R[A]==null||R[B]==null)return;
-    var w=winnerSide(x),pen=x.a.g===x.b.g,d=Math.abs(x.a.g-x.b.g),G=d<=1?1:d===2?1.5:(11+d)/8;
-    var sa=w==='a'?(pen?.75:1):(pen?.25:0),ea=1/(1+Math.pow(10,(R[B]-R[A])/400)),dl=32*G*(sa-ea);
+    var w=winnerSide(x),pen=x.a.g===x.b.g,d=Math.abs(x.a.g-x.b.g),G=ELO_G[d]||(d>8?5+(d-8)*.5:1);
+    var sa=w==='a'?(pen?.75:1):(pen?.25:0),ea=.5,dl=32*G*(sa-ea);
     R[A]+=dl;R[B]-=dl;gp[A]++;gp[B]++;last[A]=dl;last[B]=-dl;
     hist[A].push({n:x.n,r:R[A]});hist[B].push({n:x.n,r:R[B]});
   });
@@ -826,7 +827,7 @@ function viewElo(){
   }).join('');
   return '<div class="sec-h elo-h"><div><h2>Elo Rating</h2><p>Singles 1×1 · მხოლოდ EA FC 27</p></div></div>'+
     '<div class="elo"><div class="elo-l">'+list+'</div><div class="elo-c">'+eloChart(E)+'</div></div>'+
-    '<p class="elo-note">Elo არის რეიტინგი, რომელიც ყოველი მატჩის შემდეგ იცვლება. ყველა 1000 ქულით იწყებს. ძლიერ მოწინააღმდეგეზე მოგება მეტ ქულას იძლევა, სუსტთან წაგება მეტს აკლებს. დიდი ანგარიშით მოგება ცოტა მეტს მატებს. პენალტებით მოგება ითვლება როგორც 0.75 მოგება, პენალტებით წაგება კი 0.25. მარჯვენა სვეტი ბოლო მატჩის ცვლილებას აჩვენებს. რეიტინგი ითვლება მხოლოდ EA FC 27 სეზონის Singles 1×1 მატჩებით.</p>';
+    '<p class="elo-note">Elo არის რეიტინგი, რომელიც ყოველი მატჩის შემდეგ იცვლება. ყველა 1000 ქულით იწყებს და ყველა ერთ დონედ ითვლება, ამიტომ ერთნაირი ანგარიშის მოგება ყოველთვის ერთნაირ ქულას იძლევა, მოწინააღმდეგე ვინც არ უნდა იყოს. 1 გოლით მოგება +16 ქულაა, წაგებული იმავე ქულას კარგავს. სხვაობის მიხედვით მოგება უფრო მეტს ღირს: 2 გოლი ×1.5, 3 გოლი ×2, 4 გოლი ×2.5, 5 გოლი ×3, 6 გოლი ×3.5, 7 გოლი ×4, 8 გოლი ×5. პენალტებით მოგება +8 ქულაა, წაგება −8. მარჯვენა სვეტი ბოლო მატჩის ცვლილებას აჩვენებს. რეიტინგი ითვლება მხოლოდ EA FC 27 სეზონის Singles 1×1 მატჩებით.</p>';
 }
 function viewPlayers(){
   var sa=singlesAgg(getMatches('singles')),da=doublesAgg(getMatches('doubles')).per;
