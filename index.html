@@ -393,6 +393,7 @@ label.f-l{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .cc .pc-name{font-size:25px}.cc .pc-rate b{font-size:35px}.cc .pc-photo .mono{font-size:96px}
 .cc .pc-stats b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc .empty-c .pc-name,.cc .empty-c .pc-stats b{color:var(--muted)}
+.hof-g{margin-top:34px;margin-bottom:-10px}
 .draw{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:22px;color:var(--fg)}
 .draw h3{margin:0 0 12px;font-family:var(--f-display);font-weight:600;font-size:25px;letter-spacing:.03em}
 .draw-t{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
@@ -1167,7 +1168,7 @@ function renderDrawer(){
 var CLUB_OVR={'Real Madrid':86,'Man City':86,'Barcelona':85,'Bayern':85,'PSG':85,'Liverpool':85,'Arsenal':85,'Inter':84,'Atletico Madrid':83,'Chelsea':83,'Man Utd':82,'Juventus':82,'France':87,'England':86,'Spain':86,'Portugal':86,'Brazil':85,'Japan':81,"Cote d' Ivoire":80};
 function normMatch(mode,m){
   var t=function(side){return mode==='singles'?[m[side]]:m[side]};
-  return {mode:mode,n:m.n,s:m._s,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb},pw:m.sa===m.sb?(m.pw||null):null};
+  return {mode:mode,n:m.n,s:m._s,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota,xg:m.xga,pos:m.pa,y:m.ya,r:m.ra,tk:m.tka},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb,xg:m.xgb,pos:m.pb,y:m.yb,r:m.rb,tk:m.tkb},pw:m.sa===m.sb?(m.pw||null):null};
 }
 function winnerSide(x){return x.a.g>x.b.g?'a':x.b.g>x.a.g?'b':(x.pw||null)}
 function all27(mode){return getMatches(mode,['27']).filter(function(m){return !(m.sa===m.sb&&!m.pw)}).map(function(m){return normMatch(mode,m)})}
@@ -1289,18 +1290,18 @@ function viewHof(){
   ms.forEach(function(x){['a','b'].forEach(function(sd){var o=sd==='a'?'b':'a';sides.push({x:x,me:x[sd],op:x[o],gf:x[sd].g,ga:x[o].g,win:winnerSide(x)===sd})})});
   function ent(sd,val){return {names:sd.me.names,main:namesTxt(sd.me.names),ctx:ctxOf(sd),val:val}}
   var byRecent=function(a,b){return ordX(b.x)-ordX(a.x)};
-  var cards=[];
-  cards.push(hofCard('Most goals in a match','ერთ მატჩში ერთი მხარის მიერ გატანილი ყველაზე მეტი გოლი.',
+  var cards=[];function put(x){cards.push(x)}
+  put(hofCard('Most goals in a match','ერთ მატჩში ერთი მხარის მიერ გატანილი ყველაზე მეტი გოლი.',
     topN(sides,function(a,b){return (b.gf-a.gf)||((b.gf-b.ga)-(a.gf-a.ga))||byRecent(a,b)}).map(function(sd){return ent(sd,sd.gf+':'+sd.ga)})));
-  cards.push(hofCard('Biggest win','ყველაზე დიდი სხვაობით მოგებული მატჩი ძირითად დროში.',
+  put(hofCard('Biggest win','ყველაზე დიდი სხვაობით მოგებული მატჩი ძირითად დროში.',
     topN(sides.filter(function(sd){return sd.gf>sd.ga}),function(a,b){return ((b.gf-b.ga)-(a.gf-a.ga))||(b.gf-a.gf)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.gf+':'+sd.ga)})));
   var gk=sides.filter(function(sd){return sd.win&&CLUB_OVR[sd.me.club]&&CLUB_OVR[sd.op.club]&&CLUB_OVR[sd.op.club]>CLUB_OVR[sd.me.club]});
-  cards.push(hofCard('Giant killer','ყველაზე სუსტი გუნდით ყველაზე ძლიერზე მოგება: გადამწყვეტია სხვაობა კლუბების OVR რეიტინგებს შორის. რეიტინგები სავარაუდოა.',
+  put(hofCard('Giant killer','ყველაზე სუსტი გუნდით ყველაზე ძლიერზე მოგება: გადამწყვეტია სხვაობა კლუბების OVR რეიტინგებს შორის. რეიტინგები სავარაუდოა.',
     topN(gk,function(a,b){return ((CLUB_OVR[b.op.club]-CLUB_OVR[b.me.club])-(CLUB_OVR[a.op.club]-CLUB_OVR[a.me.club]))||((b.gf-b.ga)-(a.gf-a.ga))||byRecent(a,b)}).map(function(sd){
       var e=ent(sd,'+'+(CLUB_OVR[sd.op.club]-CLUB_OVR[sd.me.club])+' OVR');
       e.ctx='vs '+namesTxt(sd.op.names)+' · '+esc(sd.me.club)+' '+CLUB_OVR[sd.me.club]+' v '+esc(sd.op.club)+' '+CLUB_OVR[sd.op.club]+' · '+sTag(sd.x)+' <b>'+sd.gf+':'+sd.ga+'</b>';return e}),
     'ჯერ არ არის მატჩი, სადაც სუსტი კლუბი ძლიერს მოუგებდა.'));
-  cards.push(hofCard('Highest-scoring match','ორივე მხარის გოლების ჯამით ყველაზე შედეგიანი მატჩი.',
+  put(hofCard('Highest-scoring match','ორივე მხარის გოლების ჯამით ყველაზე შედეგიანი მატჩი.',
     topN(ms,function(a,b){return ((b.a.g+b.b.g)-(a.a.g+a.b.g))||(ordX(b)-ordX(a))}).map(function(x){
       var cl=[x.a.club,x.b.club].filter(Boolean);
       return {names:[],main:namesTxt(x.a.names)+' '+x.a.g+' : '+x.b.g+' '+namesTxt(x.b.names),ctx:(cl.length===2?esc(cl[0])+' v '+esc(cl[1])+' · ':'')+sTag(x),val:x.a.g+x.b.g}})));
@@ -1319,18 +1320,38 @@ function viewHof(){
     });
     return topN(out,function(a,b){return (b.len-a.len)||((+b.ts)*1000+b.to)-((+a.ts)*1000+a.to)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k),ctx:(r.fs===r.ts?'#'+r.from+' – #'+r.to+' (Season FC '+r.ts+')':'FC '+r.fs+' #'+r.from+' – FC '+r.ts+' #'+r.to),val:r.len}});
   }
-  cards.push(hofCard('Longest win streak','ზედიზედ მოგებული მატჩების ყველაზე გრძელი სერია. პენალტებზე მოგებაც ითვლება.',runs('W')));
-  cards.push(hofCard('Longest losing streak','ზედიზედ წაგებული მატჩების ყველაზე გრძელი სერია.',runs('L')));
+  put(hofCard('Longest win streak','ზედიზედ მოგებული მატჩების ყველაზე გრძელი სერია. პენალტებზე მოგებაც ითვლება.',runs('W')));
+  put(hofCard('Longest losing streak','ზედიზედ წაგებული მატჩების ყველაზე გრძელი სერია.',runs('L')));
   function counts(fn,ctxFn){
     var out=Object.keys(per).map(function(k){var c=per[k].filter(fn).length;return {k:k,c:c,gp:per[k].length}}).filter(function(r){return r.c>0});
     return topN(out,function(a,b){return (b.c-a.c)||(a.gp-b.gp)}).map(function(r){return {names:r.k.split(' & '),main:esc(r.k),ctx:r.gp+' მატჩიდან',val:r.c}});
   }
-  cards.push(hofCard('Most clean sheets','მატჩები, რომლებშიც მოწინააღმდეგემ გოლი ვერ გაიტანა.',counts(function(sd){return sd.ga===0})));
-  cards.push(hofCard('Penalty shootout wins','პენალტების სერიაში მოგებული მატჩები.',counts(function(sd){return sd.gf===sd.ga&&sd.win}),'ჯერ არ არის პენალტებით მოგებული მატჩი.'));
+  put(hofCard('Most clean sheets','მატჩები, რომლებშიც მოწინააღმდეგემ გოლი ვერ გაიტანა.',counts(function(sd){return sd.ga===0})));
+  put(hofCard('Penalty shootout wins','პენალტების სერიაში მოგებული მატჩები.',counts(function(sd){return sd.gf===sd.ga&&sd.win}),'ჯერ არ არის პენალტებით მოგებული მატჩი.'));
   var sot=sides.filter(function(sd){return sd.me.sot!=null});
-  cards.push(hofCard('Most shots on target in a match','ერთ მატჩში ყველაზე მეტი კარში დარტყმა (მხოლოდ იმ მატჩებიდან, სადაც Match Facts არის).',
+  put(hofCard('Most shots on target in a match','ერთ მატჩში ყველაზე მეტი კარში დარტყმა (მხოლოდ იმ მატჩებიდან, სადაც Match Facts არის).',
     topN(sot,function(a,b){return (b.me.sot-a.me.sot)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.me.sot)}),'ჯერ არ არის Match Facts.'));
-  return h+'<div class="hof">'+cards.join('')+'</div>';
+  var xs=sides.filter(function(sd){return sd.me.xg!=null&&sd.me.xg!==''});
+  put(hofCard('Highest xG in a match','ერთ მატჩში ერთი მხარის ყველაზე მაღალი xG (მოსალოდნელი გოლები). ითვლება მხოლოდ იმ მატჩებიდან, სადაც xG ჩაწერილია.',
+    topN(xs,function(a,b){return (+b.me.xg-+a.me.xg)||byRecent(a,b)}).map(function(sd){return ent(sd,(+sd.me.xg).toFixed(1))}),'xG ჯერ არ არის ჩაწერილი: დაემატება ახალი მატჩებიდან.'));
+  var ps=sides.filter(function(sd){return sd.me.pos!=null});
+  put(hofCard('Most possession in a match','ერთ მატჩში ბურთის ფლობის ყველაზე მაღალი პროცენტი (მხოლოდ Match Facts-იანი მატჩებიდან).',
+    topN(ps,function(a,b){return (b.me.pos-a.me.pos)||byRecent(a,b)}).map(function(sd){return ent(sd,sd.me.pos+'%')}),'ჯერ არ არის Match Facts.'));
+  var dg={};
+  sides.forEach(function(sd){
+    if(sd.me.y==null)return;
+    var k=entKey(sd.me.names),o=dg[k]||(dg[k]={k:k,y:0,r:0,t:0,n:0});
+    o.y+=+sd.me.y||0;o.r+=+sd.me.r||0;o.n++;
+    if(sd.me.tk!=null&&sd.op.tk!=null&&sd.me.tk>sd.op.tk)o.t++;
+  });
+  var dl=Object.keys(dg).map(function(k){var o=dg[k];o.p=o.y*3+o.r*5+o.t;return o}).filter(function(o){return o.p>0});
+  put(hofCard('Dirtiest player','წითელი ბარათი 5 ქულა, ყვითელი 3 ქულა, +1 ქულა მატჩში, სადაც მოწინააღმდეგეზე მეტი Tackles აქვს. ითვლება მხოლოდ Match Facts-იანი მატჩებიდან, Tackles კი მხოლოდ იქ, სადაც ჩაწერილია.',
+    topN(dl,function(a,b){return (b.p-a.p)||(a.n-b.n)}).map(function(o){return {names:o.k.split(' & '),main:esc(o.k),ctx:o.y+' yellow · '+o.r+' red'+(o.t?' · '+o.t+' tackle bonus':'')+' · '+o.n+' მატჩი',val:o.p}}),'ჯერ არ არის ბარათების მონაცემი.'));
+  var title=function(h){var m=/<span class="tip l"[^>]*>([^<]*)</.exec(h);return m?m[1]:''};
+  var by={};cards.forEach(function(c){by[title(c)]=c});
+  function grp(name,list){return '<div class="sec-h hof-g"><div><h2>'+name+'</h2></div></div><div class="hof">'+list.map(function(t){return by[t]||''}).join('')+'</div>'}
+  return h+grp('Result Oriented Stats',['Biggest win','Most goals in a match','Highest-scoring match','Most clean sheets','Longest win streak','Longest losing streak','Giant killer','Penalty shootout wins'])+
+    grp('Match Simulation Oriented Stats',['Highest xG in a match','Most shots on target in a match','Most possession in a match','Dirtiest player']);
 }
 
 /* ---------- chrome ---------- */
