@@ -1279,7 +1279,7 @@ function renderDrawer(){
 var CLUB_OVR={'Real Madrid':86,'Man City':86,'Barcelona':85,'Bayern':85,'PSG':85,'Liverpool':85,'Arsenal':85,'Inter':84,'Atletico Madrid':83,'Chelsea':83,'Man Utd':82,'Juventus':82,'France':87,'England':86,'Spain':86,'Portugal':86,'Brazil':85,'Japan':81,"Cote d' Ivoire":80};
 function normMatch(mode,m){
   var t=function(side){return mode==='singles'?[m[side]]:m[side]};
-  return {mode:mode,n:m.n,s:m._s,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota,xg:m.xga,sh:m.sha,pc:m.pca,pos:m.pa,y:m.ya,r:m.ra,tk:m.tka},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb,xg:m.xgb,sh:m.shb,pc:m.pcb,pos:m.pb,y:m.yb,r:m.rb,tk:m.tkb},pw:m.sa===m.sb?(m.pw||null):null};
+  return {mode:mode,n:m.n,s:m._s,d:m.d||'',a:{names:t('a'),club:m.ta||'',g:m.sa,sot:m.sota,xg:m.xga,sh:m.sha,pos:m.pa,y:m.ya,r:m.ra,tk:m.tka},b:{names:t('b'),club:m.tb||'',g:m.sb,sot:m.sotb,xg:m.xgb,sh:m.shb,pos:m.pb,y:m.yb,r:m.rb,tk:m.tkb},pw:m.sa===m.sb?(m.pw||null):null};
 }
 function winnerSide(x){return x.a.g>x.b.g?'a':x.b.g>x.a.g?'b':(x.pw||null)}
 function all27(mode){return getMatches(mode,['27']).filter(function(m){return !(m.sa===m.sb&&!m.pw)}).map(function(m){return normMatch(mode,m)})}
@@ -1331,7 +1331,7 @@ function openMF(mode,sn,n){
   function row(label,a,b,sfx){var f=function(v){return v==null?'–':v+(sfx||'')};return '<div class="h2-st"><b>'+f(a)+'</b><span>'+label+'</span><b>'+f(b)+'</b></div>'}
   var tot=(m.pa+m.pb)||1,pa=Math.round(m.pa/tot*100);
   var has=function(a,b){return a!=null||b!=null};
-  var rows=row('Possession',m.pa,m.pb,'%')+'<div class="mf-bar"><i style="width:'+pa+'%"></i></div>'+(has(m.xga,m.xgb)?row('xG',m.xga,m.xgb):'')+(has(m.sha,m.shb)?row('Shots',m.sha,m.shb):'')+row('Shots on target',m.sota,m.sotb)+(has(m.pca,m.pcb)?row('Pass accuracy',m.pca,m.pcb,'%'):'')+row('Yellow cards',m.ya,m.yb)+row('Red cards',m.ra,m.rb);
+  var rows=row('Possession',m.pa,m.pb,'%')+'<div class="mf-bar"><i style="width:'+pa+'%"></i></div>'+(has(m.xga,m.xgb)?row('xG',m.xga,m.xgb):'')+(has(m.sha,m.shb)?row('Shots',m.sha,m.shb):'')+row('Shots on target',m.sota,m.sotb)+row('Yellow cards',m.ya,m.yb)+row('Red cards',m.ra,m.rb);
   $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg mf" role="dialog" aria-modal="true" aria-label="Match Facts"><div class="mf-h"><div><h3>Match Facts</h3><p>EA FC '+sn+' · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+' · #'+n+'</p></div><div class="mf-hb"><button class="btn sm" data-act="mfshare" data-do="download" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Download</button>'+(canClip()?'<button class="btn sm" data-act="mfshare" data-do="copy" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Messenger</button>':'')+(canNativeShare()?'<button class="btn sm" data-act="mfshare" data-do="share" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Share</button>':'')+'<button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+
     lrHtml(x,mode,'','')+'<div class="h2-stats">'+rows+'</div></div></div>';
 }
@@ -1384,7 +1384,6 @@ function viewH2H(){
     opt('Shots / match',function(){return avgOf(col('A','sh'))},function(){return avgOf(col('B','sh'))},f1)+
     opt('Shots on target / match',function(){return avgOf(col('A','sot'))},function(){return avgOf(col('B','sot'))},f1)+
     opt('xG / match',function(){return avgOf(col('A','xg'))},function(){return avgOf(col('B','xg'))},f1)+
-    opt('Pass accuracy',function(){return avgOf(col('A','pc'))},function(){return avgOf(col('B','pc'))},pctf)+
     opt('Yellow cards',function(){return sumOf(col('A','y'))},function(){return sumOf(col('B','y'))},String)+
     opt('Red cards',function(){return sumOf(col('A','r'))},function(){return sumOf(col('B','r'))},String)+
     '<div class="h2-st"><span class="fmw">'+pills(resA,5)+'</span><span>Form · last 5</span><span class="fmw">'+pills(resB,5)+'</span></div></div>';
@@ -1780,7 +1779,6 @@ function shareMF(mode,sn,n,action){
     if(has(m.xga,m.xgb))list.push(['xG',m.xga,m.xgb,'']);
     if(has(m.sha,m.shb))list.push(['Shots',m.sha,m.shb,'']);
     list.push(['Shots on target',m.sota,m.sotb,'']);
-    if(has(m.pca,m.pcb))list.push(['Pass accuracy',m.pca,m.pcb,'%']);
     list.push(['Yellow cards',m.ya,m.yb,''],['Red cards',m.ra,m.rb,'']);
     var step=list.length>4?112:130,statEnd=880+step*(list.length-1)+60;H=statEnd+100;
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
