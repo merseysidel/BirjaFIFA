@@ -1378,7 +1378,6 @@ function viewH2H(){
     st('Goals',ga,gb)+st('Goals / match',(ga/rows.length).toFixed(1),(gb/rows.length).toFixed(1))+
     st('Biggest win',big(0),big(1))+
     st('Longest win streak',streakOf(resA,'W'),streakOf(resB,'W'))+
-    st('Current win streak',cur(resA,'W'),cur(resB,'W'))+
     st('Clean sheets',cs(0),cs(1))+
     st('Penalty shootout wins',pw2(0),pw2(1))+
     opt('Avg possession',function(){return avgOf(col('A','pos'))},function(){return avgOf(col('B','pos'))},pctf)+
