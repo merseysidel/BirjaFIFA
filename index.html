@@ -903,13 +903,13 @@ function viewCompare(){
 function viewPlayers(){
   var sa=singlesAgg(getMatches('singles')),da=doublesAgg(getMatches('doubles')).per;
   var rows=rankSort(PL.map(function(p){return [p,sa[p]]}));
-  return '<div class="sec-h"><div><h2>მოთამაშეები</h2><p>'+scopeLabel()+' · დააჭირე ბარათს და გაიხსნება სრული პროფილი</p></div></div><div class="cards">'+
+  return '<div class="sec-h"><div><h2>Players</h2><p>'+scopeLabel()+' · დააჭირე ბარათს და გაიხსნება სრული პროფილი</p></div></div><div class="cards">'+
   rows.map(function(r){var p=r[0],s=r[1],d=da[p];
     var ph=photos[p];
     return '<button class="pcard" data-act="profile" data-p="'+p+'"><span class="pc-photo">'+(ph?'<img src="'+bsrc(ph)+'" alt="" onerror="this.remove()">':'<span class="mono">'+esc(p.charAt(0))+'</span>')+
     '<span class="pc-rate"><b>'+(s.gp?Math.round(pct(s)*100):'–')+'</b><small>1×1 WIN %</small></span><span class="pc-name">'+esc(p)+'</span></span>'+
     '<span class="pc-stats"><span><b>'+s.w+'-'+s.l+'</b>1×1 W-L</span><span><b>'+pctTxt(d)+'</b>2×2 Win %</span><span><b>'+s.gf+':'+s.ga+'</b>1×1 Goals</span><span><b>'+d.w+'-'+d.l+'</b>2×2 W-L</span></span></button>';
-  }).join('')+'</div>'+viewCompare()+viewElo();
+  }).join('')+'</div>'+viewElo()+viewCompare();
 }
 
 /* match grid */
