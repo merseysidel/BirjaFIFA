@@ -216,7 +216,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .idc-club{margin-top:12px;font-weight:600;font-size:15px}
 .idc-club small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-bottom:1px}
 .idc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.idc-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:auto}
+.idc-facts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:auto}
 .idc-facts div{background:rgba(16,24,27,.92);padding:10px 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
 .idc-facts b{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:25px;line-height:1;color:var(--fg);font-weight:700}
 .traits{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 14px 16px;min-width:0}
@@ -306,6 +306,13 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .rl.t>.tb,.rl.b>.tb{left:50%;transform:translateX(-50%)}
 .flag{width:22px;height:15px;border-radius:2px;border:1px solid rgba(255,255,255,.28);vertical-align:-3px;margin-right:6px}
 .idc-meta .sep{display:inline-block;width:1px;height:13px;background:var(--line);margin:0 10px;vertical-align:-2px}
+.idc-facts .flag{flex:none}@media (max-width:480px){.idc-facts .flag{display:none}}
+.dr-tabs{display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--line)}
+.dr-tabs button{background:none;border:0;color:var(--muted);font:600 15px var(--f-body);padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dr-tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.dr-tabs+.dr-sec,.dr-tabs+.dr-kpi{margin-top:16px}
+.sw-t{display:grid;gap:10px;font-size:15px;line-height:1.5;margin-bottom:6px}.sw-t p{margin:0}
+.sw-t span{display:inline-block;min-width:104px;font-size:12px;font-weight:700}.sw-t .g{color:var(--win,#00a233)}.sw-t .r{color:#E4263E}
 .dr-sec{margin-top:28px}
 .dr-sec h3{margin:0 0 10px;font-family:var(--f-display);font-weight:600;font-size:25px;letter-spacing:.03em}
 .dr-sec .cap{margin:0;font-size:15px;line-height:1.65;color:var(--ink,inherit)}
@@ -1113,6 +1120,7 @@ function ageOf(str){
   if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;
   return a>=0&&a<120?a:null;
 }
+var HX={};
 function heroHtml(p,photoBtn){
   var b=bios[p]||{},ph=photos[p];
   var age=ageOf(b.birth),yr=b.since?new Date().getFullYear()-b.since:null;
@@ -1120,26 +1128,28 @@ function heroHtml(p,photoBtn){
   var meta=[age!=null?age+' years old':'',natHtml].filter(Boolean).join('<i class="sep"></i>');
   var has=!!(b.fullName||b.club||b.birth||b.nat||b.h||b.w||b.since);
   var editBtn=canEditUI()?'<button class="btn sm" data-act="edit-bio" data-p="'+esc(p)+'">'+(has?'პროფილის რედაქტირება':'პროფილის შევსება')+'</button>':'';
+  var EL=eloCalc();
   var card='<div class="idcard"><div class="idc-head">'+
     '<h2 class="idc-name">'+esc(b.fullName||p)+'</h2>'+
     (b.club?'<div class="idc-club"><small>Favorite club</small>'+esc(b.club)+'</div>':'')+
     ((photoBtn||editBtn)?'<div class="idc-btns">'+editBtn+photoBtn+'</div>':'')+'</div>'+
     '<div class="idc-photo"><span>'+esc(p.charAt(0))+'</span>'+(ph?'<img class="bgf" src="'+bsrc(ph)+'" alt="" aria-hidden="true" onerror="this.remove()"><img src="'+bsrc(ph)+'" alt="" onerror="this.remove()">':'')+'</div>'+
-    '<div class="idc-facts"><div><b>'+(b.nat?(/georgia|ქართ/i.test(b.nat)?flagGE():'')+'<span>'+esc(b.nat)+'</span>':'—')+'</b>Nationality</div><div><b>'+(age!=null?age+' years':'—')+'</b>Age</div></div></div>';
+    '<div class="idc-facts"><div><b>'+(b.nat?(/georgia|ქართ/i.test(b.nat)?flagGE():'')+'<span>'+esc(b.nat)+'</span>':'—')+'</b>Nationality</div><div><b>'+(age!=null?age:'—')+'</b>Age</div><div><b>'+(EL.gp[p]?Math.round(EL.R[p]):'—')+'</b>Elo</div></div></div>';
   var T=traitScores(),tm=S.tm==='doubles'?'doubles':'singles',key=tm==='doubles'?'d':'s',TR=traitsOf(tm);
   var sc=T.sc[key][p],raw=T.raw[key][p];
   var valid=TR.filter(function(t){return sc[t.k]!=null}).sort(function(a,b2){return sc[b2.k]-sc[a.k]});
   var tags='';
   if(valid.length>=2&&sc[valid[0].k]!==sc[valid[valid.length-1].k]){
     var k=valid.length>=4?2:1;
-    function chips(list,cls){return list.map(function(t){return '<i class="tg '+cls+' tip" tabindex="0">'+esc(t.n)+'<span class="tb" role="tooltip">'+esc(t.tip)+'</span></i>'}).join('')}
-    tags='<div class="tr-tags"><div class="row"><span>Strengths</span>'+chips(valid.slice(0,k),'good')+'</div><div class="row"><span>Weaknesses</span>'+chips(valid.slice(-k).reverse(),'bad')+'</div></div>';
+    function sw(list){return list.map(function(t){return '<b>'+esc(t.n)+'</b> ('+sc[t.k]+')'}).join(' და ')}
+    tags='<div class="sw-t"><p><span class="g">Strengths</span>'+sw(valid.slice(0,k))+'</p><p><span class="r">Weaknesses</span>'+sw(valid.slice(-k).reverse())+'</p></div>';
   }
   var list='<ul class="tr-list">'+TR.map(function(t,i){return '<li class="tip '+(i%2?'r':'l')+'" tabindex="0"><span>'+esc(t.n)+'</span><b>'+traitText(t.k,raw)+'</b><span class="tb" role="tooltip">'+esc(t.tip)+'</span></li>'}).join('')+'</ul>';
   var note=raw.n&&raw.n<15?'<p class="tr-note">ამ პერიოდში '+(tm==='doubles'?'Doubles':'Singles')+' მატჩები ცოტაა ('+raw.n+'), ამიტომ შეფასება ზუსტი არ არის.</p>':'';
   var empty=!raw.n?'<p class="tr-note">ამ პერიოდში '+(tm==='doubles'?'Doubles':'Singles')+' მატჩი არ არის.</p>':'';
   var seg='<div class="seg small tr-seg" role="group" aria-label="Player Traits mode"><button data-act="tmode" data-v="singles" aria-pressed="'+(tm==='singles')+'">Singles 1×1</button><button data-act="tmode" data-v="doubles" aria-pressed="'+(tm==='doubles')+'">Doubles 2×2</button></div>';
-  var tr='<div class="traits"><h3>Player Traits</h3>'+seg+'<p class="sub">'+(tm==='doubles'?'მხოლოდ Doubles მატჩებიდან':'მხოლოდ Singles მატჩებიდან')+' · '+scopeLabel()+'</p>'+radarHtml(sc,TR)+tags+list+note+empty+'</div>';
+  var tr='<div class="traits"><h3>Player Traits</h3>'+seg+'<p class="sub">'+(tm==='doubles'?'მხოლოდ Doubles მატჩებიდან':'მხოლოდ Singles მატჩებიდან')+' · '+scopeLabel()+'</p>'+radarHtml(sc,TR)+'</div>';
+  HX={tags:tags,list:list,note:note+empty};
   return '<div class="dr-hero">'+card+tr+'</div>';
 }
 function openBioEditor(p){
@@ -1202,9 +1212,8 @@ function renderDrawer(){
   var photoBtn=(assets&&db&&canWrite!==false)?'<label class="btn sm" style="cursor:pointer">ფოტოს ატვირთვა<input type="file" accept="image/*" hidden data-up="'+p+'"></label>':'';
   var html='<div class="scrim" data-act="close"></div><aside class="panel" role="dialog" aria-modal="true" aria-label="'+esc(p)+'"><div class="dr-top"><button class="btn sm ghost" data-act="close">დახურვა ✕</button></div>';
   html+=heroHtml(p,photoBtn);
-  var isD=S.tm==='doubles',ag=isD?dp:sa,lab=isD?'2×2':'1×1';
-  html+='<div class="dr-kpi"><div><b>'+pctTxt(ag)+'</b>'+lab+' Win %</div><div><b>'+(ag.gp?(ag.gf/ag.gp).toFixed(1):'–')+'</b>Goals / match ('+lab+')</div><div><b>'+(ag.gp?(ag.ga/ag.gp).toFixed(1):'–')+'</b>Conceded / match ('+lab+')</div></div>';
-  html+='<div style="display:flex;gap:14px;align-items:center;margin-top:10px;color:var(--muted);font-size:12px">Form · last 5 ('+lab+') '+(ag.form.length?pills(ag.form):'–')+'</div>';
+  var isD=S.tm==='doubles',ag=isD?dp:sa,lab=isD?'2×2':'1×1',ov='',mt='';
+  ov+='<div class="dr-kpi"><div><b>'+pctTxt(ag)+'</b>'+lab+' Win %</div><div><b>'+(ag.gp?(ag.gf/ag.gp).toFixed(1):'–')+'</b>Goals / match ('+lab+')</div><div><b>'+(ag.gp?(ag.ga/ag.gp).toFixed(1):'–')+'</b>Conceded / match ('+lab+')</div></div>';
 
   /* seasons */
   var srows=(S.view==='archive'?['25','26']:['27']).map(function(s){
@@ -1212,19 +1221,7 @@ function renderDrawer(){
     if(!a.gp)return '';
     return '<tr><td class="l">FC '+s+'</td><td>'+a.gp+'</td><td>'+rec(a)+'</td><td>'+pctTxt(a)+'</td><td>'+a.gf+':'+a.ga+'</td></tr>';
   }).join('');
-  html+='<section class="dr-sec"><h3>Seasons ('+lab+')</h3><div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Season</th><th>GP</th><th>W–L</th><th>Win %</th><th>Goals</th></tr></thead><tbody>'+srows+'</tbody></table></div></section>';
-
-  /* head to head */
-  var h2h=PL.filter(function(q){return q!==p}).map(function(q){
-    var t=blank();
-    sMs.forEach(function(m){
-      if(m.a===p&&m.b===q)addRes(t,m.sa,m.sb,pw(m,'a'));
-      else if(m.b===p&&m.a===q)addRes(t,m.sb,m.sa,pw(m,'b'));
-    });
-    return [q,t];
-  }).filter(function(r){return r[1].gp>0}).sort(function(a,b){return b[1].gp-a[1].gp});
-  if(!isD)html+='<section class="dr-sec"><h3>Head to head (1×1)</h3>'+(h2h.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Opponent</th><th>GP</th><th>W–L</th><th>Goals</th><th>Win %</th></tr></thead><tbody>'+
-    h2h.map(function(r){return '<tr><td class="l"><span class="who">'+avatar(r[0],26)+esc(r[0])+'</span></td><td>'+r[1].gp+'</td><td>'+rec(r[1])+'</td><td>'+r[1].gf+':'+r[1].ga+'</td><td>'+pctTxt(r[1])+'</td></tr>'}).join('')+'</tbody></table></div>':emptyBox('ამ პერიოდში Singles მატჩი არ არის.'))+'</section>';
+  mt+='<section class="dr-sec"><h3>Seasons ('+lab+')</h3><div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Season</th><th>GP</th><th>W–L</th><th>Win %</th><th>Goals</th></tr></thead><tbody>'+srows+'</tbody></table></div></section>';
 
   /* singles clubs */
   if(!isD){
@@ -1236,7 +1233,7 @@ function renderDrawer(){
       var z=sc2[club]=sc2[club]||blank();addRes(z,m['s'+side],m['s'+o],pw(m,side));
     });
     var scl=Object.keys(sc2).map(function(k){return [k,sc2[k]]}).sort(function(a,b){return b[1].gp-a[1].gp||pct(b[1])-pct(a[1])}).slice(0,6);
-    if(scl.length)html+='<section class="dr-sec"><h3>Most used clubs (1×1)</h3><div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Club</th><th>GP</th><th>W–L</th><th>Win %</th></tr></thead><tbody>'+
+    if(scl.length)mt+='<section class="dr-sec"><h3>Most used clubs (1×1)</h3><div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Club</th><th>GP</th><th>W–L</th><th>Win %</th></tr></thead><tbody>'+
       scl.map(function(r){return '<tr><td class="l">'+esc(r[0])+'</td><td>'+r[1].gp+'</td><td>'+rec(r[1])+'</td><td>'+pctTxt(r[1])+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   }
 
@@ -1244,46 +1241,28 @@ function renderDrawer(){
   var partners=Object.keys(da.pairs).filter(function(k){return k.split(' & ').indexOf(p)>-1}).map(function(k){
     return [k.split(' & ').filter(function(n){return n!==p})[0],da.pairs[k]];
   }).sort(function(a,b){return b[1].gp-a[1].gp});
-  if(isD)html+='<section class="dr-sec"><h3>Partners (2×2)</h3>'+(partners.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Partner</th><th>GP</th><th>W–L</th><th>Win %</th></tr></thead><tbody>'+
+  if(isD)mt+='<section class="dr-sec"><h3>Partners (2×2)</h3>'+(partners.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Partner</th><th>GP</th><th>W–L</th><th>Win %</th></tr></thead><tbody>'+
     partners.map(function(r){return '<tr><td class="l"><span class="who">'+avatar(r[0],26)+esc(r[0])+'</span></td><td>'+r[1].gp+'</td><td>'+rec(r[1])+'</td><td>'+pctTxt(r[1])+'</td></tr>'}).join('')+'</tbody></table></div>':emptyBox('ამ პერიოდში Doubles მატჩი არ არის.'))+'</section>';
 
   /* clubs */
   var cl=Object.keys(da.clubs[p]).map(function(k){return [k,da.clubs[p][k]]}).sort(function(a,b){return b[1].gp-a[1].gp||pct(b[1])-pct(a[1])}).slice(0,6);
-  if(isD&&cl.length)html+='<section class="dr-sec"><h3>Most used clubs (2×2)</h3><div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Club</th><th>GP</th><th>W–L</th><th>Win %</th></tr></thead><tbody>'+
+  if(isD&&cl.length)mt+='<section class="dr-sec"><h3>Most used clubs (2×2)</h3><div class="tablewrap"><table class="tbl"><thead><tr><th class="l">Club</th><th>GP</th><th>W–L</th><th>Win %</th></tr></thead><tbody>'+
     cl.map(function(r){return '<tr><td class="l">'+esc(r[0])+'</td><td>'+r[1].gp+'</td><td>'+rec(r[1])+'</td><td>'+pctTxt(r[1])+'</td></tr>'}).join('')+'</tbody></table></div></section>';
-
-  /* highlights */
-  var bigW=null,bigDW=null;
-  sMs.forEach(function(m){
-    var mine=m.a===p?[m.sa,m.sb,m.b]:m.b===p?[m.sb,m.sa,m.a]:null;
-    if(mine&&mine[0]>mine[1]&&(!bigW||mine[0]-mine[1]>bigW[0]-bigW[1]))bigW=mine;
-  });
-  var facts=[];
-  if(!isD){
-    if(bigW)facts.push(['Biggest win (1×1)',bigW[0]+':'+bigW[1]+' · '+esc(bigW[2])]);
-    var st=bestStreak(p,sMs);if(st)facts.push(['Longest win streak (1×1)',st+' matches']);
-  }else{
-    var bigD=null;
-    dMs.forEach(function(m){
-      var mine=m.a.indexOf(p)>-1?[m.sa,m.sb,m.b]:m.b.indexOf(p)>-1?[m.sb,m.sa,m.a]:null;
-      if(mine&&mine[0]>mine[1]&&(!bigD||mine[0]-mine[1]>bigD[0]-bigD[1]))bigD=mine;
-    });
-    if(bigD)facts.push(['Biggest win (2×2)',bigD[0]+':'+bigD[1]+' · vs '+bigD[2].map(esc).join(' & ')]);
-    var bp=partners.filter(function(r){return r[1].gp>=3}).sort(function(a,b){return pct(b[1])-pct(a[1])})[0];
-    if(bp)facts.push(['Best partner (3+ matches)',esc(bp[0])+' · '+pctTxt(bp[1])]);
-  }
-  if(facts.length)html+='<section class="dr-sec"><h3>Highlights</h3><ul class="facts">'+facts.map(function(f){return '<li><span>'+f[0]+'</span><b>'+f[1]+'</b></li>'}).join('')+'</ul></section>';
 
   /* dream team */
   if(dreamVisible()){
     var dt=(docOf('s25-dream').teams||[]).filter(function(t){return t.owner===p})[0];
     if(dt){var dr=dreamAgg()[p];
-      html+='<section class="dr-sec"><h3>Dream Team · '+esc(dt.team)+'</h3><p style="margin:0 0 10px;color:var(--muted);font-size:12px">'+esc(dt.form)+' · XI '+xiAvg(dt.starters)+(dr.gp?' · შედეგი '+rec(dr):'')+'</p><ul class="rost">'+
+      ov+='<section class="dr-sec"><h3>Dream Team · '+esc(dt.team)+'</h3><p style="margin:0 0 10px;color:var(--muted);font-size:12px">'+esc(dt.form)+' · XI '+xiAvg(dt.starters)+(dr.gp?' · შედეგი '+rec(dr):'')+'</p><ul class="rost">'+
         dt.starters.map(function(x){return '<li><b style="font-weight:400">'+esc(x.name||'—')+'</b><span>'+esc(x.pos)+(x.r!=null?' '+x.r:'')+'</span></li>'}).join('')+'</ul></section>';
     }
   }
   var CAP={"Mirian": "თამაშს ისე უყურებს, თითქოს მაგიდასთან ჩაის სვამს და შენ ამასობაში გტენის და გტენის. ბურთი მისია, ტემპიც მისია, გოლებს კი ისე ჩაყრის, თითქოს ანგარიში არავის ეშინია 😄 ეგო სულ ოდნავ ზედმეტადაც აქვს და ბოლო დროს ამას დაცვაც ეტყობა, გოლებს ისე უშვებს, როგორც ჩაისთან სტუმრებს. შოთამ პენალტებზე უკვე აფორიაქა, დავითმაც კი მოახერხა დაჯდომა, ამიტომ დროა ცოტა გაბრაზდეს და ისევ მეფის სახე მიიღოს.", "Shota": "შოუმენია. ყველაფერს ლამაზად აკეთებს, უნდა რომ ყველა გოლი ჩაიწერონ და განმეორებაზე გაუშვან, და უკანა ხაზში პრახადნოი დვორია, ყველა შედის 😅 ახლა კი ტალღაზეა: დავითს ზედიზედ დაუჯდა და ბარსელონა ბოლოს ლამაზად აგებს კი არა, ლამაზად იგებს. პენალტებზე ყველაზე ცივი იყო, მაგრამ ახლო თამაშებში თავი ხანდახან ისევ ეკარგება. დაცვაზე ცოტა იმუშავოს და გაგიჟდება.", "David": "\"რეალი ხომ ჩემია\" ტიპია, ბრენდის იმედად დგას და ზოგჯერ თამაშიც ავიწყდება 😄 გული დიდი აქვს და ბრძოლას არ ეშვება, მაგრამ ბოლო დროს შოთასთან წაგებებს ზედიზედ კრეფს, თითქოს კოლექციას აგროვებს. კარი სულ ღიაა, ისე, როგორც სასტუმროს ლობი. თუმცა შენც კარგად დაგაჯდა, ანუ შეუძლია, უბრალოდ უფრო ხშირად უნდა გაახსენდეს. შეტევაში ცოტა მეტი კრეატივი, უკან ცოტა მეტი ავტობუსი და რაღაცა გამოვა.", "Amiran": "ის ბიჭია, ვისთანაც ყველა კარგად არის. ტაქტიკაზე ბევრს ფიქრობს და დავითთან სამჯერ ეს ნამდვილად გამოუვიდა 😅 წყვილში სულ სხვა კაცია, ყველას უგებს და ყველას უწყობს, მაგრამ შოთასთან ბოლო დროს ზედიზედ წაგებებს ისე აგროვებს, თითქოს ერთად ამას ვარჯიშობენ. მარტო ცოტა უფრო ხშირად რომ ითამაშოს და ბურთთან ერთი ნაბიჯით ახლოს იყოს, ოქროს თუ არა, ვერცხლს ნამდვილად გამოადნობს."};
-  if(!isD&&CAP[p])html+='<section class="dr-sec"><h3>Claude About the Player</h3><p class="cap">'+esc(CAP[p])+'</p></section>';
+  if(!isD&&CAP[p])ov+='<section class="dr-sec"><h3>Claude About the Player</h3><p class="cap">'+esc(CAP[p])+'</p></section>';
+  var tr2='<section class="dr-sec"><h3>Trait details</h3>'+(HX.tags||'')+HX.list+HX.note+'</section>';
+  var pt=S.pt||'ov',TABS=[['ov','Overview'],['tr','Traits'],['mt','Matches']];
+  html+='<div class="dr-tabs" role="tablist">'+TABS.map(function(t){return '<button role="tab" data-act="ptab" data-v="'+t[0]+'" aria-selected="'+(pt===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
+  html+=pt==='tr'?tr2:pt==='mt'?(mt||emptyBox('ამ პერიოდში მატჩი არ არის.')):ov;
   html+='</aside>';
   el.innerHTML=html;
   var np=el.querySelector('.panel');if(np&&keepTop)np.scrollTop=keepTop;
@@ -1992,7 +1971,8 @@ document.addEventListener('click',function(e){
   else if(act==='cmpm'){S.cm=el.dataset.v;render()}
   else if(act==='tmode'){S.tm=el.dataset.v;render()}
   else if(act==='formn'){S.formN=Number(el.dataset.v);persist();render()}
-  else if(act==='profile'){S.profile=el.dataset.p;render()}
+  else if(act==='profile'){S.profile=el.dataset.p;S.pt='ov';render()}
+  else if(act==='ptab'){S.pt=el.dataset.v;render()}
   else if(act==='close'){S.profile=null;S.cp=null;render()}
   else if(act==='edit-toggle'){S.editing=!S.editing;render()}
   else if(act==='add-match'){openEditor(el.dataset.mode,S.season==='all'?'27':S.season,null)}
@@ -2009,7 +1989,7 @@ window.addEventListener('hashchange',function(){
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if($('#modal').innerHTML)closeEditor();else if(S.profile||S.cp){S.profile=null;S.cp=null;render()}}
-  else if(e.key==='Enter'){var t=e.target;if(t&&t.matches&&t.matches('tr[data-act]')){S.profile=t.dataset.p;render()}}
+  else if(e.key==='Enter'){var t=e.target;if(t&&t.matches&&t.matches('tr[data-act]')){S.profile=t.dataset.p;S.pt='ov';render()}}
 });
 document.addEventListener('change',function(e){
   var inp=e.target.closest&&e.target.closest('input[data-up]');
