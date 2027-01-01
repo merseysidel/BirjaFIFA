@@ -1353,15 +1353,15 @@ function openMF(mode,sn,n){
   $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg mf" role="dialog" aria-modal="true" aria-label="Match Facts"><div class="mf-h"><div><h3>Match Facts</h3><p>EA FC '+sn+' · '+(mode==='singles'?'Singles 1×1':'Doubles 2×2')+' · #'+n+'</p></div><div class="mf-hb"><button class="btn sm" data-act="mfshare" data-do="download" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Download</button>'+(canClip()?'<button class="btn sm" data-act="mfshare" data-do="copy" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Messenger</button>':'')+(canNativeShare()?'<button class="btn sm" data-act="mfshare" data-do="share" data-m="'+mode+'" data-s="'+sn+'" data-n="'+n+'">Share</button>':'')+'<button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+
     lrHtml(x,mode,'','')+'<div class="h2-stats">'+rows+'</div></div></div>';
 }
-/* News on the main page: newest item first, only the first one is shown. Written by Claude after each game night. */
+/* News on the main page: newest item first, only the first one is shown. Written by Claude after each game night. Last paragraph = conclusion with a famous football quote (different each time). */
 var NEWS=[{
   date:'30 Dec 2026',
-  title:'David-ი ჩაატყნეს, მაგრამ საღამო მაინც ორი მოგებით დაასრულა',
+  title:'David-ი დაამცირეს, მაგრამ საღამო მაინც ორი მოგებით დაასრულა',
   text:[
     'David-ს Mirian-მა 6:2 ჩაუტარა, ისიც წითელი ბარათის მიუხედავად, მაგრამ საკუთარი თამაში David-მაც მოიგო. დამატებით დროში, ცოტა ნერვიულად, Mirian-ს 3:2 აჯობა და იმავე ანგარიშით Shota-საც მოუგო.',
     'Mirian-ს პირველი მარცხი აშკარად არ მოეწონა. ამის შემდეგ სამივე მატჩი მოიგო: David 6:2, Shota 3:1, ბოლოს კი 4:4 გახდა და პენალტებში ის იყო უფრო ცივსისხლიანი.',
     'Shota-სთვის საღამო არ გამოვიდა: David-თან 2:3, Mirian-თან 1:3 და 4:4-ის შემდეგ პენალტებიც წააგო. ერთ მატჩში ყველა დარტყმა კარში მოახვედრა, მაგრამ ხანდახან ზუსტი დარტყმაც არ კმარა.',
-    'დასკვნა მარტივია: ფეხბურთში ბოლოს მაინც ანგარიში წერია.'
+    'დასკვნა: ფეხბურთში მთავარი მაინც ანგარიშია. ბილ შენქლი ამბობდა: „ფეხბურთი სიცოცხლისა და სიკვდილის საკითხი არ არის. ის ამაზე უფრო მნიშვნელოვანია.“'
   ]
 }];
 function newsHtml(){
