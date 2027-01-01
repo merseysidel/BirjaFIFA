@@ -256,7 +256,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:0}
 .news-c h3{margin:6px 0 14px;font-family:var(--f-display);font-size:25px;font-weight:700;line-height:1.25}
 .news-c p{margin:0 0 12px;font-size:15px;line-height:1.6;max-width:760px}
 .news-c p:last-child{margin-bottom:0;font-weight:600}
-.news-mag{font-family:var(--f-body);font-size:15px;font-weight:500;color:var(--muted);margin-left:10px;letter-spacing:0;white-space:nowrap}
 .news-f{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
 .dlg.nw{width:min(680px,100%);cursor:default}
 .nw-i{padding:16px 0;border-top:1px solid var(--line-soft)}
@@ -1376,11 +1375,11 @@ var NEWS=[{
 }];
 function newsHtml(){
   var n=NEWS[0];if(!n)return '';
-  return '<section class="news"><div class="sec-h"><div><h2>News <span class="news-mag">ჟურნალი ბირჟსიახლენი</span></h2></div></div><article class="news-c"><div class="news-d">'+esc(n.date)+'</div><h3>'+esc(n.title)+'</h3>'+n.text.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'<div class="news-f"><button class="btn sm" data-act="newsall">News history ('+NEWS.length+')</button></div></article></section>';
+  return '<section class="news"><div class="sec-h"><div><h2>News - ჟურნალი ბირჟსიახლენი</h2></div></div><article class="news-c"><div class="news-d">'+esc(n.date)+'</div><h3>'+esc(n.title)+'</h3>'+n.text.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'<div class="news-f"><button class="btn sm" data-act="newsall">News history ('+NEWS.length+')</button></div></article></section>';
 }
 function openNews(){
   var items=NEWS.map(function(n){return '<article class="nw-i"><div class="news-d">'+esc(n.date)+'</div><h4>'+esc(n.title)+'</h4>'+n.text.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'</article>'}).join('');
-  $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg nw" role="dialog" aria-modal="true" aria-label="News history"><div class="mf-h"><div><h3>News history</h3><p>ჟურნალი ბირჟსიახლენი · '+NEWS.length+' news · newest first</p></div><div class="mf-hb"><button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+items+'</div></div>';
+  $('#modal').innerHTML='<div class="scrim" data-act="mfclose"><div class="dlg nw" role="dialog" aria-modal="true" aria-label="News history"><div class="mf-h"><div><h3>News history</h3><p>'+NEWS.length+' news · newest first</p></div><div class="mf-hb"><button class="btn sm ghost" data-act="mfclose">დახურვა ✕</button></div></div>'+items+'</div></div>';
 }
 function viewLatest(){return '<div class="hero-img"><img src="img/fc27-banner.jpg" alt="EA SPORTS FC 27"></div>'+newsHtml()+'<div class="hm">'+latestList('singles')+latestList('doubles')+'</div>'}
 
